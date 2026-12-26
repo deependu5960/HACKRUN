@@ -48,15 +48,25 @@ export const GRADE_PRESETS = {
   },
 };
 
-const STORAGE_KEY = 'metropolis_color_grade_v1';
+const DEFAULT_GRADE = {
+  exposure: 1.10,
+  contrast: 1.06,
+  saturation: 1.80,
+  warmth: 0.04,
+  vignette: 0.60,
+  lift: [-0.012, -0.004, 0.014],
+  gain: [1.03, 1.01, 0.97],
+};
+
+const STORAGE_KEY = 'metropolis_color_grade_v2';
 
 const ColorGradeShader = {
   uniforms: {
     tDiffuse: { value: null },
-    uContrast: { value: 1.18 },
-    uSaturation: { value: 0.92 },
+    uContrast: { value: 1.06 },
+    uSaturation: { value: 1.80 },
     uWarmth: { value: 0.04 },
-    uVignette: { value: 0.28 },
+    uVignette: { value: 0.60 },
     uShadowTint: { value: new THREE.Vector3(-0.012, -0.004, 0.014) },
     uHighlightGain: { value: new THREE.Vector3(1.03, 1.01, 0.97) },
   },
@@ -153,8 +163,12 @@ export class ColorGradingPipeline {
     this.composer.addPass(this.outputPass);
     this.composer.addPass(this.gradePass);
 
-    this.activePreset = 'cinema';
-    this.settings = { ...GRADE_PRESETS.cinema };
+    this.activePreset = 'custom';
+    this.settings = {
+      ...DEFAULT_GRADE,
+      lift: [...DEFAULT_GRADE.lift],
+      gain: [...DEFAULT_GRADE.gain],
+    };
 
     this._loadSaved();
     this.apply();

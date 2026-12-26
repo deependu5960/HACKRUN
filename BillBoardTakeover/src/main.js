@@ -62,7 +62,7 @@ const speedoTicks = document.getElementById('speedo-ticks');
 const params = new URLSearchParams(window.location.search);
 let currentQualityKey = DEFAULT_QUALITY; // Default: High (per user request)
 let currentQuality = QUALITY_PRESETS[currentQualityKey];
-let noLodMode = params.get('nolod') === '1';
+let noLodMode = params.get('nolod') !== '0';
 
 // Renderer — AgX tone mapping + clean night HDR pipeline
 const renderer = new THREE.WebGLRenderer({
@@ -84,7 +84,11 @@ renderer.toneMappingExposure = 0.96;
 const scene = new THREE.Scene();
 const nightFogColor = new THREE.Color(0x16262e);
 scene.background = nightFogColor;
-scene.fog = new THREE.Fog(nightFogColor, currentQuality.fogNear, currentQuality.fogFar);
+scene.fog = new THREE.Fog(
+  nightFogColor,
+  noLodMode ? 900 : currentQuality.fogNear,
+  noLodMode ? 2600 : currentQuality.fogFar
+);
 
 const skyDome = createNightSkyDome(1650);
 scene.add(skyDome);
@@ -109,7 +113,7 @@ const camera = new THREE.PerspectiveCamera(
   54,
   window.innerWidth / window.innerHeight,
   0.5,
-  noLodMode ? 2200 : currentQuality.fogFar + 220
+  noLodMode ? 2800 : currentQuality.fogFar + 220
 );
 camera.position.set(SPAWN_POS.x, SPAWN_POS.y + 2.1, SPAWN_POS.z + 5.8);
 

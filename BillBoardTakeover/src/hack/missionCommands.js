@@ -169,7 +169,7 @@ function handleFsCommand(cmd, args, ctx) {
   return false;
 }
 
-function handleInfoCommand(cmd, args, ctx) {
+async function handleInfoCommand(cmd, args, ctx) {
   const { state, tab, print } = ctx;
 
   if (cmd === 'clear') {
@@ -208,8 +208,28 @@ function handleInfoCommand(cmd, args, ctx) {
     print(HELP_TEXT, 'dim');
     return true;
   }
-  if (cmd === 'exit') {
+  if (cmd === 'exit' || cmd === 'logout') {
     ctx.closeLaptop();
+    return true;
+  }
+  if (cmd === 'shutdown' || cmd === 'poweroff' || cmd === 'halt') {
+    if (args.includes('-c')) {
+      print('Shutdown cancelled.', 'info');
+      return true;
+    }
+    print('Broadcast message from kali@hackrun:', 'dim');
+    print('The system will power off now!', 'warn');
+    await sleep(450);
+    ctx.closeLaptop();
+    return true;
+  }
+  if (cmd === 'reboot') {
+    print('Broadcast message from kali@hackrun:', 'dim');
+    print('The system will reboot now!', 'warn');
+    await sleep(450);
+    ctx.clear();
+    ctx.print('Kali GNU/Linux Rolling — hackrun tty1', 'info');
+    ctx.print('Session restarted.', 'dim');
     return true;
   }
   if (cmd === 'neofetch' || cmd === 'fastfetch') {
@@ -733,7 +753,7 @@ export async function executeCommand(rawCmd, ctx) {
   const args = tokens.slice(1);
 
   if (handleFsCommand(cmd, args, ctx)) return;
-  if (handleInfoCommand(cmd, args, ctx)) return;
+  if (await handleInfoCommand(cmd, args, ctx)) return;
 
   if (cmd === 'nmcli' || cmd === 'iwlist' || cmd === 'iw') {
     handleWifiTool(cmd, args, ctx);

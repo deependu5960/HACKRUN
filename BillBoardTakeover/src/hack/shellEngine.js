@@ -152,7 +152,8 @@ export function applyPipeFilter(text, pipeCmdStr) {
 export const KNOWN_COMMANDS = [
   'ls', 'cd', 'pwd', 'cat', 'echo', 'mkdir', 'touch', 'rm', 'clear',
   'whoami', 'id', 'hostname', 'uname', 'ip', 'ifconfig', 'route', 'ss',
-  'ps', 'ping', 'curl', 'history', 'help', 'man', 'exit',
+  'ps', 'ping', 'curl', 'history', 'help', 'man', 'exit', 'logout',
+  'shutdown', 'poweroff', 'halt', 'reboot',
   'neofetch', 'fastfetch', 'date', 'uptime', 'free', 'df', 'find', 'grep',
   'head', 'tail', 'wc', 'nano', 'mousepad', 'edit', 'thunar', 'firefox',
   'chromium', 'settings',

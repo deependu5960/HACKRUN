@@ -201,17 +201,10 @@ export class CityManager {
           m.needsUpdate = true;
         }
 
-        // 8. Main Billboard — TRUE PURE-BLACK OLED DISPLAY (no grey haze, no border, no lines!)
-        else if (/LED brand red/i.test(nm)) {
-          m.toneMapped = false;
-          m.emissive = new THREE.Color(0xff142e);
-          m.emissiveIntensity = 1.75;
-          m.needsUpdate = true;
-        } else if (/LED brand white/i.test(nm)) {
-          m.toneMapped = false;
-          m.emissive = new THREE.Color(0xf5f8ff);
-          m.emissiveIntensity = 1.45;
-          m.needsUpdate = true;
+        // 8. Main Billboard — hide legacy 3D extruded letters so our live OLED banner displays cleanly!
+        else if (/LED brand red|LED brand white/i.test(nm)) {
+          obj.visible = false;
+          m.visible = false;
         } else if (/LED display black/i.test(nm)) {
           m.map = null;
           m.color.setHex(0x000000);

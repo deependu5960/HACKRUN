@@ -16,6 +16,10 @@ import { MinimapController } from './ui/minimap.js';
 import { ColorGradingPipeline } from './core/colorGrading.js';
 import { getCarById } from './data/cars.js';
 import { EngineAudio } from './audio/engineAudio.js';
+import { BillboardScreen } from './hack/billboardScreen.js';
+import { HackState } from './hack/hackState.js';
+import { WifiRadar } from './hack/wifiRadar.js';
+import { LaptopOverlay } from './hack/laptopOverlay.js';
 
 const canvas = document.getElementById('game-canvas');
 const loadingEl = document.getElementById('loading');
@@ -149,6 +153,84 @@ const routeNav = new RouteNavigator();
 const minimap = new MinimapController(cityCollision);
 const colorGrade = new ColorGradingPipeline(renderer, scene, camera);
 
+// In-car Wi-Fi Adapter (Ctrl+A), Gaming Kali Laptop (Alt+C) & Live 3D OLED Billboard!
+const billboardScreen = new BillboardScreen(scene);
+const hackState = new HackState();
+const wifiRadar = new WifiRadar(hackState, () => syncHudActionStates());
+const wifiIconBtn = document.getElementById('wifi-icon-btn');
+const wifiConnDot = document.getElementById('wifi-conn-dot');
+const laptopIconBtn = document.getElementById('laptop-icon-btn');
+
+const syncHudActionStates = () => {
+  if (wifiIconBtn) {
+    wifiIconBtn.classList.toggle('open', wifiRadar.open);
+    wifiIconBtn.classList.toggle('wifi-disconnected', !hackState.wifiConnected);
+    wifiIconBtn.title = hackState.wifiConnected
+      ? `Wi-Fi: ${hackState.connectedSsid} (Ctrl+A)`
+      : 'Wi-Fi Adapter — Disconnected (Ctrl+A)';
+    wifiIconBtn.setAttribute('aria-expanded', String(wifiRadar.open));
+  }
+  if (wifiConnDot) {
+    wifiConnDot.classList.toggle('on', hackState.wifiConnected);
+  }
+  if (laptopIconBtn) {
+    laptopIconBtn.classList.toggle('open', laptopOverlay.open);
+    laptopIconBtn.setAttribute('aria-expanded', String(laptopOverlay.open));
+  }
+};
+
+const laptopOverlay = new LaptopOverlay(hackState, billboardScreen, (isOpen) => {
+  // Pause driving inputs cleanly while typing inside the laptop!
+  carController.active = !isOpen;
+  if (isOpen) {
+    carController.keys.forward = false;
+    carController.keys.backward = false;
+    carController.keys.left = false;
+    carController.keys.right = false;
+    carController.keys.handbrake = false;
+    wifiRadar.setOpen(false);
+    setGradeMenuOpen(false);
+  }
+  syncHudActionStates();
+});
+
+hackState.subscribe(() => syncHudActionStates());
+
+if (wifiIconBtn) {
+  wifiIconBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setGradeMenuOpen(false);
+    wifiRadar.toggle();
+    syncHudActionStates();
+  });
+}
+
+if (laptopIconBtn) {
+  laptopIconBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    laptopOverlay.toggle();
+    syncHudActionStates();
+  });
+}
+
+// Capture Ctrl+A (Wi-Fi Panel) & Alt+C (Kali Laptop) cleanly
+window.addEventListener('keydown', (e) => {
+  if (e.altKey && e.code === 'KeyC' && !e.repeat) {
+    e.preventDefault();
+    laptopOverlay.toggle();
+    syncHudActionStates();
+    return;
+  }
+  const tag = (document.activeElement?.tagName || '').toLowerCase();
+  const typing = tag === 'input' || tag === 'textarea';
+  if (e.ctrlKey && e.code === 'KeyA' && !e.repeat && !laptopOverlay.open && !typing) {
+    e.preventDefault();
+    setGradeMenuOpen(false);
+    wifiRadar.toggle();
+    syncHudActionStates();
+  }
+});
+
 // Glassy Colour Grade icon toggle (Click button, press Ctrl+O, click outside or Escape to close!)
 const gradeMenuWrap = document.getElementById('grade-menu-wrap');
 const gradeIconBtn = document.getElementById('grade-icon-btn');
@@ -186,6 +268,7 @@ function syncGradeUI() {
 
 gradeIconBtn.addEventListener('click', (e) => {
   e.stopPropagation();
+  wifiRadar.setOpen(false);
   toggleGradeMenu();
 });
 
@@ -485,6 +568,7 @@ async function loadAssets() {
     maxZ: cityCollision.maxZ,
   });
   nightLighting.init(cityManager.root);
+  billboardScreen.init(cityManager.root);
   routeNav.buildFromCollision(cityCollision);
   routeNav.update(carController.root.position);
 
@@ -566,6 +650,7 @@ function animate(now) {
   updateFollowCamera(dt);
   updateSpeedometer();
   routeNav.update(carController.root.position);
+  hackState.updateCarPosition(carController.root.position);
   minimap.update(carController.root.position, carController.heading, routeNav.route);
 
   colorGrade.render();

@@ -158,7 +158,14 @@ body {
   pointer-events: auto;
 }
 
+.hud-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .glass-icon-btn {
+  position: relative;
   appearance: none;
   width: 46px;
   height: 46px;
@@ -190,6 +197,43 @@ body {
     0 8px 26px rgba(0, 0, 0, 0.5),
     0 0 18px rgba(239, 68, 68, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.hud-conn-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.hud-conn-dot.on {
+  opacity: 1;
+  transform: scale(1);
+}
+
+#wifi-icon-btn.wifi-disconnected .wf-arc {
+  opacity: 0.36;
+}
+
+#wifi-icon-btn.wifi-disconnected .wf-slash {
+  opacity: 1;
+}
+
+#wifi-icon-btn:not(.wifi-disconnected) .wf-slash {
+  opacity: 0;
+}
+
+#wifi-icon-btn:not(.wifi-disconnected) .wf-arc {
+  color: #38bdf8;
+  opacity: 1;
 }
 
 .glass-popover {

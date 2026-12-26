@@ -1,0 +1,2011 @@
+﻿/* ====================================================================== */
+/* HACKRUN: Glassy Wi-Fi Adapter (Ctrl+A) & Gaming Kali Laptop (Alt+C)    */
+/* ====================================================================== */
+
+.wifi-glass.hidden,
+#laptop-overlay.hidden,
+.kali-win.hidden,
+.kali-task-btn.hidden,
+.kali-menu.hidden,
+.kali-nm-menu.hidden,
+.kali-ctx-menu.hidden,
+.kali-tray-ip.hidden,
+.km-item.hidden {
+  display: none !important;
+}
+
+/* â”€â”€ 1. Frosted Glass Wi-Fi Panel (Right Side between Settings & Speedo) â”€ */
+#wifi-radar-panel {
+  position: fixed;
+  right: 18px;
+  top: 72px;
+  width: 288px;
+  max-height: calc(100vh - 285px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  z-index: 16;
+  color: #f1f5f9;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: linear-gradient(
+    155deg,
+    rgba(22, 30, 46, 0.56) 0%,
+    rgba(10, 14, 24, 0.72) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  pointer-events: auto;
+}
+
+.wifi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wifi-header-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.wifi-badge-ico {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(125, 211, 252, 0.25);
+}
+
+.wifi-header-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.wifi-header-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.wifi-ico-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.wifi-ico-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.wifi-status-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.wifi-status-card.connected {
+  background: linear-gradient(
+    135deg,
+    rgba(14, 165, 233, 0.22),
+    rgba(15, 23, 42, 0.45)
+  );
+  border-color: rgba(56, 189, 248, 0.48);
+}
+
+.wifi-status-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wifi-status-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wifi-status-ico.active {
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.wifi-status-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.wifi-status-sub {
+  font-size: 10.5px;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+
+.wifi-status-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wifi-disc-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(239, 68, 68, 0.22);
+  color: #fecaca;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.wifi-disc-btn:hover {
+  background: rgba(239, 68, 68, 0.52);
+  color: #fff;
+}
+
+.wifi-section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  color: #cbd5e1;
+  padding: 0 2px;
+}
+
+.wifi-range-pill {
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+}
+
+.wifi-range-pill.ok {
+  background: rgba(34, 197, 94, 0.22);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.42);
+}
+
+.wifi-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.wifi-net-wrap {
+  border-radius: 10px;
+  transition: background 0.14s ease;
+}
+
+.wifi-net-wrap.expanded {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.wifi-net-wrap.target .wifi-net-name {
+  color: #e0f2fe;
+  font-weight: 700;
+}
+
+.wifi-net-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 9px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.wifi-net-row:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.wifi-net-ico {
+  opacity: 0.85;
+  display: inline-flex;
+}
+
+.wifi-net-name {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wifi-ap-tag {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.24);
+  color: #7dd3fc;
+  letter-spacing: 0.05em;
+}
+
+.wifi-net-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wifi-lock {
+  font-size: 11px;
+  opacity: 0.72;
+  width: 14px;
+  text-align: center;
+}
+
+.wifi-pass-drawer {
+  padding: 4px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.wifi-pass-row {
+  display: flex;
+  gap: 4px;
+}
+
+.wifi-pass-input {
+  flex: 1;
+  padding: 6px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(6, 10, 18, 0.72);
+  color: #f8fafc;
+  font-size: 12px;
+  outline: none;
+}
+
+.wifi-pass-input:focus {
+  border-color: #38bdf8;
+}
+
+.wifi-eye-btn {
+  width: 28px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.wifi-error {
+  font-size: 10.5px;
+  color: #fca5a5;
+}
+
+.wifi-pass-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.wifi-btn-cancel,
+.wifi-btn-connect {
+  padding: 5px 12px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wifi-btn-cancel {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+}
+
+.wifi-btn-connect {
+  border: 1px solid rgba(56, 189, 248, 0.7);
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  color: #fff;
+}
+
+.wifi-footer-hint {
+  text-align: center;
+  font-size: 10px;
+  color: rgba(203, 213, 225, 0.72);
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ── 2. Full-Screen Direct Kali Linux Xfce 4.18 Desktop (Alt+C) ────────── */
+#laptop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: auto;
+  background: #040507;
+  animation: kali-open 0.16s ease-out;
+}
+
+@keyframes kali-open {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.kali-desktop {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background-color: #050608;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* Top Xfce Panel */
+.kali-topbar {
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  background: rgba(8, 10, 14, 0.86);
+  border-bottom: 1px solid rgba(239, 35, 45, 0.24);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  z-index: 90;
+  user-select: none;
+}
+
+.kali-top-left,
+.kali-top-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kali-panel-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 0 3px;
+}
+
+.kali-apps-btn {
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #f1f5f9;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kali-apps-btn:hover {
+  background: rgba(54, 123, 240, 0.22);
+  border-color: rgba(54, 123, 240, 0.45);
+}
+
+.kali-dragon-ico {
+  width: 22px;
+  height: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kali-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.kali-dragon-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Workspace Switcher (1 2 3 4) */
+.kali-ws-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: rgba(0, 0, 0, 0.28);
+  padding: 2px;
+  border-radius: 4px;
+}
+
+.kali-ws-btn {
+  width: 19px;
+  height: 19px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kali-ws-btn:hover {
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.kali-ws-btn.active {
+  background: #367bf0;
+  color: #ffffff;
+}
+
+/* Quick Launch Icons */
+.kali-ql-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.kali-ql-btn {
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kali-ql-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.kali-ql-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Taskbar Running Buttons */
+.kali-tasklist {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.kali-task-btn {
+  position: relative;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kali-task-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.kali-task-btn.active {
+  background: rgba(54, 123, 240, 0.18);
+  color: #ffffff;
+  box-shadow: inset 0 -2px 0 #367bf0;
+}
+
+.kt-ico {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+}
+
+.kt-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Right System Tray */
+#kali-sysmon {
+  border-radius: 2px;
+  margin-right: 4px;
+}
+
+.kali-tray-ip {
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid rgba(34, 197, 94, 0.42);
+  background: rgba(34, 197, 94, 0.14);
+  color: #86efac;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-right: 2px;
+}
+
+.kali-tray-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.kali-tray-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.kali-tray-btn svg,
+#kali-wifi-ico svg {
+  width: 15px;
+  height: 15px;
+}
+
+#kali-wifi-ico.connected {
+  color: #38bdf8;
+}
+
+.kali-batt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 4px;
+  font-size: 10.5px;
+  color: #cbd5e1;
+}
+
+.kali-batt-ico {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+}
+
+.kali-batt-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.kali-clock {
+  padding: 0 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #f1f5f9;
+  font-variant-numeric: tabular-nums;
+}
+
+.kali-power-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 4px;
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  padding: 5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kali-power-btn:hover {
+  background: #ef4444;
+  color: #fff;
+}
+
+.kali-power-btn svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Applications Dropdown Menu */
+.kali-menu {
+  position: absolute;
+  top: 32px;
+  left: 6px;
+  width: 278px;
+  max-height: calc(100% - 46px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  background: rgba(22, 26, 37, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(18px);
+  z-index: 120;
+  overflow: hidden;
+}
+
+.km-search-wrap {
+  padding: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#km-search {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(54, 123, 240, 0.45);
+  background: #0d111a;
+  color: #f1f5f9;
+  font-size: 11.5px;
+  outline: none;
+}
+
+.km-list {
+  padding: 5px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.km-cat {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+  padding: 6px 8px 3px;
+}
+
+.km-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #e2e8f0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.km-item:hover {
+  background: #367bf0;
+  color: #fff;
+}
+
+.km-item:hover small {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.km-item.km-danger:hover {
+  background: #dc2626;
+}
+
+.km-ico {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #60a5fa;
+}
+
+.km-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.km-item span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.km-item b {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.km-item small {
+  font-size: 9.5px;
+  color: #94a3b8;
+}
+
+.km-sep {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 4px 2px;
+}
+
+/* NetworkManager Wi-Fi Dropdown inside Kali Panel */
+.kali-nm-menu {
+  position: absolute;
+  top: 32px;
+  right: 12px;
+  width: 256px;
+  padding: 8px;
+  border-radius: 6px;
+  background: rgba(22, 26, 37, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(18px);
+  z-index: 120;
+  color: #e2e8f0;
+  font-size: 11px;
+}
+
+.nm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  padding: 2px 4px 7px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 6px;
+}
+
+.nm-badge {
+  font-size: 9px;
+  color: #60a5fa;
+  font-weight: 600;
+}
+
+.nm-conn-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 4px;
+  background: rgba(54, 123, 240, 0.2);
+  border: 1px solid rgba(54, 123, 240, 0.45);
+  margin-bottom: 6px;
+}
+
+.nm-conn-title { font-weight: 700; color: #fff; }
+.nm-conn-sub { font-size: 9.5px; color: #bae6fd; }
+
+.nm-disc-btn {
+  padding: 3px 7px;
+  border-radius: 3px;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.25);
+  color: #fecaca;
+  font-size: 9.5px;
+  cursor: pointer;
+}
+
+.nm-empty-card {
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #94a3b8;
+  font-size: 10px;
+  margin-bottom: 6px;
+}
+
+.nm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.nm-item-wrap.expanded {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  padding-bottom: 4px;
+}
+
+.nm-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 7px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.nm-item:hover { background: rgba(54, 123, 240, 0.24); }
+
+.nm-ssid em {
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+  margin-left: 3px;
+}
+
+.nm-sig { color: #94a3b8; font-size: 10px; }
+
+.nm-pw-row {
+  display: flex;
+  gap: 4px;
+  padding: 4px 6px 2px;
+}
+
+.nm-pw-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #090d16;
+  color: #fff;
+  font-size: 10.5px;
+}
+
+.nm-pw-row button {
+  padding: 4px 8px;
+  border: none;
+  border-radius: 3px;
+  background: #367bf0;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nm-err {
+  color: #fca5a5;
+  font-size: 9.5px;
+  padding: 2px 6px;
+}
+
+/* Workspace & Desktop Icons */
+.kali-workspace {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.kali-icons {
+  position: absolute;
+  top: 12px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 2;
+}
+
+.kali-icon-btn {
+  width: 78px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #f1f5f9;
+  font-size: 10.5px;
+  cursor: pointer;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  user-select: none;
+}
+
+.kali-icon-btn:hover {
+  background: rgba(54, 123, 240, 0.18);
+  border-color: rgba(54, 123, 240, 0.38);
+}
+
+.kali-icon-btn.selected {
+  background: rgba(54, 123, 240, 0.32);
+  border-color: #367bf0;
+}
+
+.kali-icon-svg {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.72));
+}
+
+.kali-icon-svg svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Right-Click Desktop Context Menu */
+.kali-ctx-menu {
+  position: absolute;
+  width: 204px;
+  padding: 4px;
+  border-radius: 5px;
+  background: rgba(24, 29, 41, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.8);
+  z-index: 125;
+  display: flex;
+  flex-direction: column;
+}
+
+.kali-ctx-menu button {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kali-ctx-menu button:hover {
+  background: #367bf0;
+  color: #fff;
+}
+
+/* Authentic Kali-Dark Xfce Windows */
+.kali-win {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border-radius: 7px 7px 5px 5px;
+  background: #141923;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+}
+
+.kali-win.active {
+  border-color: rgba(239, 35, 45, 0.45);
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.86);
+}
+
+.kali-win.maximized {
+  border-radius: 0;
+  border: none;
+}
+
+.kali-win-bar {
+  height: 29px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 10px;
+  background: #1b202b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: move;
+  user-select: none;
+}
+
+.kali-win.active .kali-win-bar {
+  background: #232a38;
+  color: #f1f5f9;
+}
+
+.kw-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kw-ico {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+.kw-ico svg { width: 100%; height: 100%; }
+
+.kali-win-ctrls {
+  display: flex;
+  gap: 3px;
+}
+
+.kali-win-btn {
+  width: 22px;
+  height: 20px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 11.5px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kali-win-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.kali-win-btn.close:hover {
+  background: #e11d48;
+  color: #fff;
+}
+
+.kali-win-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 13px;
+  height: 13px;
+  cursor: nwse-resize;
+  z-index: 5;
+  background: linear-gradient(135deg, transparent 50%, rgba(148, 163, 184, 0.45) 50%, transparent 62%, rgba(148, 163, 184, 0.45) 75%, transparent 86%);
+}
+
+/* â”€â”€ 1. QTerminal (Authentic Kali 2-Line Zsh Prompt!) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+.qt-menubar {
+  height: 22px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  background: #1a1f2b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.qt-menu-btn {
+  padding: 2px 7px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.qt-menu-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.term-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px 0;
+  background: #121722;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.term-tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px;
+  border-radius: 5px 5px 0 0;
+  background: rgba(255, 255, 255, 0.04);
+  color: #94a3b8;
+  font-size: 10.5px;
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-bottom: none;
+}
+
+.term-tab.active {
+  background: #0a0e16;
+  color: #e2e8f0;
+  border-color: rgba(54, 123, 240, 0.45);
+  box-shadow: inset 0 2px 0 #367bf0;
+}
+
+.term-tab-close { opacity: 0.65; font-size: 12px; line-height: 1; }
+.term-tab-close:hover { opacity: 1; color: #fb7185; }
+
+.term-tab-add {
+  padding: 2px 8px;
+  border: none;
+  background: transparent;
+  color: #60a5fa;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Sleek custom dark scrollbars across Kali desktop (Terminal, Files, Editor, Menus) */
+.kali-desktop * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.32) transparent;
+}
+
+.kali-desktop *::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.kali-desktop *::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 3px 0;
+}
+
+.kali-desktop *::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background-clip: content-box;
+  transition: background 0.15s ease;
+}
+
+.kali-desktop *::-webkit-scrollbar-thumb:hover {
+  background: rgba(239, 35, 45, 0.65);
+  background-clip: content-box;
+}
+
+.kali-desktop *::-webkit-scrollbar-thumb:active {
+  background: rgba(239, 35, 45, 0.88);
+  background-clip: content-box;
+}
+
+.kali-desktop *::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.term-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: rgba(6, 8, 13, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 10px 10px 10px 14px;
+  overflow-y: auto;
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  font-size: 12.5px;
+  line-height: 1.44;
+  color: #e2e8f0;
+  cursor: text;
+}
+
+.term-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.term-body::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.025);
+  border-left: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.term-body::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(148, 163, 184, 0.34), rgba(100, 116, 139, 0.38));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.term-body::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.8), rgba(185, 28, 28, 0.85));
+  background-clip: content-box;
+}
+
+.term-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.term-line.ok { color: #4ade80; }
+.term-line.err { color: #f87171; }
+.term-line.warn { color: #fbbf24; }
+.term-line.info { color: #58a6ff; }
+.term-line.dim { color: #7c8ca3; }
+
+.term-prompt-block { margin-top: 3px; }
+.term-prompt-line { white-space: pre; font-weight: 700; }
+.zp-b { color: #26c281; font-weight: 700; }
+.zp-u { color: #367bf0; font-weight: 700; }
+.zp-p { color: #f8fafc; font-weight: 700; }
+
+.term-input-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.term-prompt {
+  color: #38bdf8;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.term-input {
+  flex: 1;
+  min-width: 60px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: inherit;
+  caret-color: #38bdf8;
+}
+
+/* â”€â”€ 2. Thunar File Manager â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+.thunar-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #141923;
+  color: #e2e8f0;
+}
+
+.th-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  background: #1e2431;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.th-tb-btn {
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.th-tb-btn:hover:not(:disabled) {
+  background: rgba(54, 123, 240, 0.28);
+  border-color: rgba(54, 123, 240, 0.55);
+}
+
+.th-tb-btn:disabled { opacity: 0.35; cursor: default; }
+
+.th-path-inp {
+  flex: 1;
+  min-width: 80px;
+  padding: 4px 9px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0d121c;
+  color: #f1f5f9;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  outline: none;
+}
+
+.th-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.th-sidebar {
+  width: 146px;
+  flex-shrink: 0;
+  background: #11151e;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.th-sb-hdr {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #64748b;
+  padding: 2px 6px 5px;
+}
+
+.th-place {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.th-place:hover { background: rgba(255, 255, 255, 0.07); }
+.th-place.active { background: #367bf0; color: #fff; font-weight: 600; }
+
+.th-p-ico { width: 15px; height: 15px; display: inline-flex; flex-shrink: 0; }
+.th-p-ico svg { width: 100%; height: 100%; }
+
+.th-content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.files-preview-card {
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.files-preview-card img {
+  width: 184px;
+  height: 104px;
+  object-fit: cover;
+  border-radius: 5px;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  flex-shrink: 0;
+}
+
+.files-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.files-upload-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 5px;
+  background: #367bf0;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.files-upload-label:hover { background: #2563eb; }
+.files-upload-label input { display: none; }
+
+.th-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.th-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #e2e8f0;
+  cursor: pointer;
+  text-align: center;
+}
+
+.th-item:hover { background: rgba(255, 255, 255, 0.07); }
+.th-item.selected { background: rgba(54, 123, 240, 0.28); border-color: #367bf0; }
+
+.th-ico { width: 34px; height: 34px; display: inline-flex; }
+.th-ico svg { width: 100%; height: 100%; }
+.th-name { font-size: 10.5px; word-break: break-word; line-height: 1.2; }
+.th-size { font-size: 9px; color: #64748b; }
+.th-empty { grid-column: 1 / -1; color: #64748b; font-size: 11.5px; padding: 24px; text-align: center; }
+
+.th-statusbar {
+  height: 22px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  background: #10141c;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+/* â”€â”€ 3. Mousepad Text Editor â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+.mp-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #0d111a;
+  color: #e2e8f0;
+}
+
+.mp-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  background: #1c2230;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.mp-btn {
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  color: #e2e8f0;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mp-btn:hover:not(:disabled) { background: #367bf0; border-color: #367bf0; color: #fff; }
+.mp-btn:disabled { opacity: 0.4; cursor: default; }
+
+.mp-path {
+  margin-left: auto;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.mp-edit-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.mp-gutter {
+  margin: 0;
+  padding: 9px 8px;
+  background: #0a0e16;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  color: #475569;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: right;
+  overflow: hidden;
+  user-select: none;
+  min-width: 36px;
+}
+
+.mp-textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 10px;
+  background: #0d111a;
+  color: #e2e8f0;
+  border: none;
+  outline: none;
+  resize: none;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.mp-status {
+  height: 22px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  background: #141923;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+/* â”€â”€ 4. Firefox ESR Local Browser â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+.ff-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #141824;
+  color: #e2e8f0;
+}
+
+.ff-tabbar {
+  display: flex;
+  padding: 5px 8px 0;
+  background: #0f131c;
+}
+
+.ff-tab {
+  padding: 5px 14px;
+  border-radius: 6px 6px 0 0;
+  background: #1f2636;
+  color: #f1f5f9;
+  font-size: 10.5px;
+  border-top: 2px solid #38bdf8;
+}
+
+.ff-navbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: #1f2636;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ff-nb-btn, .ff-go-btn {
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ff-url-inp {
+  flex: 1;
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0d111a;
+  color: #e0f2fe;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  outline: none;
+}
+
+.ff-viewport {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: #0b0f18;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ff-home {
+  text-align: center;
+  padding: 20px;
+  max-width: 520px;
+}
+
+.ff-logo {
+  font-size: 22px;
+  font-weight: 800;
+  color: #38bdf8;
+  margin-bottom: 4px;
+}
+
+.ff-home p { color: #94a3b8; font-size: 11.5px; margin: 0 0 18px; }
+
+.ff-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.ff-cards button {
+  padding: 12px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.ff-cards button:hover { border-color: #38bdf8; background: rgba(56, 189, 248, 0.14); }
+.ff-cards b { font-size: 11px; }
+.ff-cards small { font-size: 9.5px; color: #94a3b8; word-break: break-all; }
+
+.ff-live-page { position: relative; width: 100%; height: 100%; }
+.ff-live-page img { width: 100%; height: 100%; object-fit: cover; }
+
+.ff-live-badge {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 99px;
+  background: rgba(6, 10, 18, 0.86);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  font-size: 10.5px;
+  color: #e0f2fe;
+}
+
+.ff-err { text-align: center; padding: 20px; color: #cbd5e1; max-width: 420px; }
+.ff-err h3 { color: #f87171; margin: 0 0 8px; }
+.ff-err p { font-size: 11.5px; margin: 0; }
+
+/* Router Admin Gateway Page (192.168.1.1:80) */
+.ff-router-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(155deg, #0f172a, #1e293b);
+  padding: 20px;
+}
+
+.ff-router-form {
+  width: 320px;
+  background: rgba(10, 14, 24, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 8px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.ff-router-title { font-size: 15px; font-weight: 700; color: #38bdf8; }
+.ff-router-sub { font-size: 10.5px; color: #94a3b8; margin-top: -6px; }
+
+.ff-router-input {
+  padding: 7px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #090d16;
+  color: #f1f5f9;
+  font-size: 11.5px;
+  outline: none;
+}
+
+.ff-router-input:focus { border-color: #367bf0; }
+
+.ff-router-btn {
+  padding: 7px 12px;
+  border: none;
+  border-radius: 4px;
+  background: #367bf0;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ff-router-btn:hover { background: #2563eb; }
+.ff-router-err { font-size: 10.5px; color: #f87171; min-height: 14px; }
+
+.ff-router-foot {
+  font-size: 9.5px;
+  color: #64748b;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 8px;
+}
+
+/* â”€â”€ 5. TigerVNC Display Controller Window â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+.vnc-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #0a0f1c;
+}
+
+.vnc-android-home {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(145deg, #0f172a 0%, #172554 100%);
+  color: #f8fafc;
+}
+
+.vnc-status-bar {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 12px;
+  font-size: 10.5px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #bae6fd;
+}
+
+.vnc-home-grid {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.vnc-empty-state { flex-direction: column; gap: 12px; }
+.vnc-empty-title { font-size: 15px; font-weight: 700; color: #e2e8f0; }
+
+.vnc-empty-sub {
+  font-size: 11.5px;
+  color: #94a3b8;
+  max-width: 340px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.vnc-empty-sub code { color: #7dd3fc; }
+
+.vnc-app-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.vnc-app-tile:hover { background: rgba(56, 189, 248, 0.25); border-color: #38bdf8; }
+.vnc-app-tile.muted { opacity: 0.45; cursor: default; }
+.vnc-app-icon { font-size: 32px; }
+.vnc-home-hint { text-align: center; padding: 10px; font-size: 11px; color: #cbd5e1; }
+
+.vnc-browser { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.vnc-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  background: #1e293b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.vnc-tb-btn, .vnc-tb-go, .vnc-tb-f11 {
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vnc-tb-f11 { background: linear-gradient(135deg, #ef232d, #b91c1c); border-color: #f87171; }
+
+#vnc-url-input {
+  flex: 1;
+  padding: 4px 9px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #0f172a;
+  color: #e0f2fe;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11.5px;
+}
+
+.vnc-viewport {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vnc-web-preview { position: relative; width: 100%; height: 100%; }
+.vnc-web-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+.vnc-f11-banner {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: rgba(6, 10, 18, 0.85);
+  border: 1px solid rgba(239, 68, 68, 0.65);
+  color: #f8fafc;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.vnc-f11-btn {
+  padding: 5px 12px;
+  border-radius: 99px;
+  border: none;
+  background: #ef232d;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.vnc-web-empty, .vnc-web-err { text-align: center; padding: 20px; color: #cbd5e1; font-size: 12px; }
+.vnc-web-logo { font-size: 20px; font-weight: 800; color: #38bdf8; margin-bottom: 8px; }
+.vnc-web-err .err-code { font-size: 16px; font-weight: 800; color: #f87171; margin-bottom: 6px; }
+
+/* â”€â”€ 6. Appearance & System Settings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+.set-shell {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: #141923;
+  color: #e2e8f0;
+}
+
+.set-section h4 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #93c5fd;
+}
+
+.set-wp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.set-wp-card {
+  padding: 5px;
+  border-radius: 6px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 10.5px;
+}
+
+.set-wp-card.active { border-color: #367bf0; color: #fff; }
+
+.set-wp-thumb {
+  width: 100%;
+  height: 76px;
+  border-radius: 4px;
+  background-size: cover;
+  background-position: center;
+}
+
+.set-row { display: flex; gap: 8px; }
+
+.set-info {
+  padding: 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  line-height: 1.7;
+  font-family: "JetBrains Mono", Consolas, monospace;
+}
+
+/* Victory Toast after Billboard Takeover */
+#takeover-toast {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 10px 22px;
+  border-radius: 99px;
+  background: rgba(10, 14, 24, 0.9);
+  border: 1px solid rgba(239, 35, 45, 0.85);
+  box-shadow: 0 0 28px rgba(239, 35, 45, 0.45);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+#takeover-toast.hidden {
+  opacity: 0;
+}
+
+@media (max-width: 960px) {
+  .kali-ql-group,
+  .kali-batt-pill,
+  #kali-sysmon {
+    display: none;
+  }
+}

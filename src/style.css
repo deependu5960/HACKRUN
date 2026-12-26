@@ -1,0 +1,639 @@
+﻿* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1b2028;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #f3f6fa;
+  user-select: none;
+}
+
+
+/* ====================================================================== */
+/* INDIAN OGs 3D LOBBY & CHALLENGE HUB STYLES (matched to user mockup!)   */
+/* ====================================================================== */
+.hidden {
+  display: none !important;
+}
+
+.brand-red {
+  color: #ef232d;
+}
+
+#lobby-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 2;
+  cursor: grab;
+}
+
+#lobby-canvas:active {
+  cursor: grabbing;
+}
+
+#lobby-ui {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 24px 22px;
+  background: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0) 38%, rgba(4, 6, 10, 0.56) 100%);
+}
+
+/* Top Bar */
+.lb-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.lb-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(16, 20, 28, 0.78), rgba(10, 12, 18, 0.72));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+
+.lb-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid rgba(239, 35, 45, 0.85);
+  box-shadow: 0 0 14px rgba(239, 35, 45, 0.35);
+}
+
+.lb-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lb-name {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+
+.lb-crown {
+  font-size: 13px;
+}
+
+.lb-sub {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #aab6c8;
+  margin-top: 1px;
+}
+
+.lb-xp-row {
+  font-size: 9px;
+  color: #96a4b8;
+  margin-top: 3px;
+}
+
+.lb-xp-bar {
+  width: 136px;
+  height: 5px;
+  margin-top: 2px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.lb-xp-fill {
+  width: 64%;
+  height: 100%;
+  background: linear-gradient(90deg, #ff3b30, #ff7a18);
+}
+
+/* Center Logo */
+.lb-brand {
+  text-align: center;
+  margin-top: -2px;
+}
+
+.lb-logo-text {
+  font-size: 38px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.75);
+}
+
+.lb-indian {
+  color: #f4f7fc;
+}
+
+.lb-ogs {
+  color: #ff2432;
+  text-shadow: 0 0 22px rgba(255, 36, 50, 0.72);
+}
+
+.lb-tagline {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  color: #cbd5e1;
+  margin-top: 5px;
+}
+
+/* Top-Right Economy */
+.lb-right-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.lb-currency {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 99px;
+  background: rgba(14, 18, 26, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.coin-dot {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5b301;
+  color: #111;
+  font-weight: 900;
+  font-size: 11px;
+}
+
+.gem-dot {
+  color: #38bdf8;
+  font-size: 14px;
+}
+
+.lb-mini-icon {
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(14, 18, 26, 0.76);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+/* Carousel Arrows */
+.lb-arrow {
+  position: fixed;
+  top: 41%;
+  transform: translateY(-50%);
+  width: 52px;
+  height: 82px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(12, 16, 22, 0.56);
+  color: #fff;
+  font-size: 46px;
+  line-height: 1;
+  border-radius: 12px;
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(8px);
+  transition: background 0.16s ease, transform 0.16s ease, border-color 0.16s ease;
+}
+
+.lb-arrow:hover {
+  background: rgba(239, 35, 45, 0.45);
+  border-color: rgba(255, 90, 96, 0.85);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.lb-arrow-left {
+  left: 28px;
+}
+
+.lb-arrow-right {
+  right: 28px;
+}
+
+#lobby-car-loader {
+  position: fixed;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 10px 22px;
+  border-radius: 99px;
+  background: rgba(10, 14, 20, 0.88);
+  border: 1px solid rgba(239, 35, 45, 0.6);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* Bottom Row */
+.lb-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lb-avatar-svg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #1c222e, #0a0d13);
+}
+
+/* Bottom-Left Compact CHALLENGES Tag + Glassy Popover */
+.lb-ch-wrap {
+  position: relative;
+  pointer-events: auto;
+}
+
+.lb-ch-tag-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 185px;
+  max-width: 235px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  background: linear-gradient(145deg, rgba(18, 22, 30, 0.84), rgba(10, 12, 18, 0.88));
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.lb-ch-tag-btn:hover {
+  border-color: rgba(239, 35, 45, 0.85);
+  background: linear-gradient(145deg, rgba(34, 22, 28, 0.90), rgba(14, 14, 20, 0.92));
+  transform: translateY(-1px);
+}
+
+.tag-icon {
+  font-size: 20px;
+}
+
+.tag-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.tag-text b {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.tag-text small {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #ff5b64;
+  margin-top: 2px;
+}
+
+.lb-ch-popover {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  width: 270px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(18, 22, 30, 0.92), rgba(9, 12, 18, 0.94));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+  transform-origin: bottom left;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.lb-ch-popover.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.lb-ch-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #ff4f59;
+  margin-bottom: 8px;
+}
+
+.lb-ch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lb-ch-item {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.04);
+  color: #d6dde8;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.lb-ch-item:hover {
+  background: rgba(255, 255, 255, 0.10);
+}
+
+.lb-ch-item.active {
+  background: linear-gradient(90deg, rgba(239, 35, 45, 0.34), rgba(239, 35, 45, 0.08));
+  border-color: rgba(255, 78, 86, 0.85);
+  color: #fff;
+}
+
+.lb-ch-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.lb-ch-sub {
+  font-size: 10px;
+  color: #9ba8bc;
+  margin-top: 2px;
+}
+
+.lb-ch-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+  font-size: 10px;
+  font-weight: 700;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bottom-Center Car Specs & Paint Picker */
+.lb-car-info {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.lb-car-name {
+  font-size: 32px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85);
+}
+
+.lb-car-class {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  color: #ff4752;
+  padding: 2px 16px;
+  border-top: 1px solid rgba(255, 71, 82, 0.45);
+  border-bottom: 1px solid rgba(255, 71, 82, 0.45);
+}
+
+.lb-stats-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 4px;
+  padding: 8px 20px;
+  border-radius: 12px;
+  background: rgba(12, 16, 22, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+}
+
+.lb-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+
+.st-ico {
+  font-size: 17px;
+  opacity: 0.88;
+}
+
+.st-lbl {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #9ba8bc;
+}
+
+.st-val {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-stat-sep {
+  width: 1px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Paint Swatches */
+.lb-color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: rgba(12, 16, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+}
+
+.lb-color-lbl {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #9aa7ba;
+  margin-right: 2px;
+}
+
+.lb-swatches {
+  display: flex;
+  gap: 6px;
+}
+
+.paint-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.paint-swatch:hover {
+  transform: scale(1.14);
+}
+
+.paint-swatch.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
+  transform: scale(1.15);
+}
+
+.lb-custom-color {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.lb-custom-color input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.lb-rev-btn {
+  margin-left: 6px;
+  padding: 5px 12px;
+  white-space: nowrap;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 90, 96, 0.6);
+  background: rgba(239, 35, 45, 0.22);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.lb-rev-btn:hover {
+  background: rgba(239, 35, 45, 0.55);
+}
+
+.lb-dots-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 6px;
+}
+
+.lb-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: none;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.34);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.16s ease;
+}
+
+.lb-dot:hover {
+  background: rgba(255, 255, 255, 0.68);
+  transform: scale(1.15);
+}
+
+.lb-dot.active {
+  width: 22px;
+  background: #ff3b46;
+  box-shadow: 0 0 10px rgba(255, 59, 70, 0.72);
+}
+
+/* Bottom-Right Giant Angled PLAY Button */
+.lb-play-btn {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 176px;
+  padding: 14px 24px;
+  border: 2px solid #ff5a62;
+  background: linear-gradient(135deg, #e11d28 0%, #8f0e16 100%);
+  color: #fff;
+  cursor: pointer;
+  clip-path: polygon(18px 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+  box-shadow: 0 0 32px rgba(239, 35, 45, 0.55);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.lb-play-btn:hover {
+  transform: scale(1.04);
+  filter: brightness(1.12);
+}
+
+.play-main {
+  font-size: 32px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.play-sub {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 4px;
+  text-transform: uppercase;
+}

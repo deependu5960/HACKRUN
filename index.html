@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lobby — Garage &amp; Challenges</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- Dedicated 3D Showroom Lobby Canvas -->
+    <canvas id="lobby-canvas"></canvas>
+
+    <!-- Main 3D Lobby Overlay -->
+    <div id="lobby-ui">
+      <!-- Top Bar -->
+      <header class="lb-topbar">
+        <div class="lb-right-bar"></div>
+      </header>
+
+      <!-- Left / Right Car Carousel Arrows -->
+      <button id="car-prev-btn" class="lb-arrow lb-arrow-left" aria-label="Previous Car">‹</button>
+      <button id="car-next-btn" class="lb-arrow lb-arrow-right" aria-label="Next Car">›</button>
+
+      <!-- Car Mini Loader Pill -->
+      <div id="lobby-car-loader" class="hidden">Loading car...</div>
+
+      <!-- Bottom Bar -->
+      <footer class="lb-bottom">
+        <!-- Bottom-Left Compact CHALLENGES Tag -->
+        <div class="lb-ch-wrap" id="lb-ch-wrap">
+          <div class="lb-ch-popover" id="lb-ch-popover">
+            <div class="lb-ch-label">AVAILABLE CHALLENGE</div>
+            <div class="lb-ch-list" id="challenge-list"></div>
+            <div class="lb-ch-meta">
+              <span id="ch-target-label">PAR: 01:15.00</span>
+              <span id="ch-best-label">BEST: --:--.--</span>
+            </div>
+          </div>
+          <button id="challenges-tag-btn" class="lb-ch-tag-btn" aria-expanded="false">
+            <span class="tag-icon">🏁</span>
+            <span class="tag-text">
+              <b id="ch-active-name">BILLBOARD TAKEOVER</b>
+              <small>CHALLENGES • TAP TO SELECT</small>
+            </span>
+          </button>
+        </div>
+
+        <!-- Bottom-Center Car Info, Specs & Live Paint Picker -->
+        <div class="lb-car-info">
+          <div class="lb-car-name" id="lb-car-name">TOYOTA SUPRA MK5</div>
+          <div class="lb-car-class" id="lb-car-class">GR • 3.0L TURBO I6</div>
+
+          <div class="lb-stats-row">
+            <div class="lb-stat">
+              <span class="st-ico">⏱</span>
+              <div>
+                <div class="st-lbl">TOP SPEED</div>
+                <div class="st-val" id="lb-stat-speed">290 km/h</div>
+              </div>
+            </div>
+            <div class="lb-stat-sep"></div>
+            <div class="lb-stat">
+              <span class="st-ico">⚡</span>
+              <div>
+                <div class="st-lbl">0–100 KM/H</div>
+                <div class="st-val" id="lb-stat-accel">3.9 sec</div>
+              </div>
+            </div>
+            <div class="lb-stat-sep"></div>
+            <div class="lb-stat">
+              <span class="st-ico">⚙</span>
+              <div>
+                <div class="st-lbl">HORSEPOWER</div>
+                <div class="st-val" id="lb-stat-hp">490 HP</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lb-color-row">
+            <span class="lb-color-lbl">PAINT</span>
+            <div id="paint-swatches" class="lb-swatches"></div>
+            <label class="lb-custom-color" title="Custom Paint Colour">
+              <input id="custom-paint-input" type="color" value="#cc141d" />
+              <span>+</span>
+            </label>
+          </div>
+
+          <div class="lb-dots-row" id="lb-car-dots" aria-label="Select Car"></div>
+        </div>
+
+        <!-- Bottom-Right PLAY Button (launches real ./BillBoardTakeover/ folder!) -->
+        <button id="play-btn" class="lb-play-btn">
+          <span class="play-main">PLAY <b>»</b></span>
+          <span class="play-sub" id="play-sub-label">Start Billboard Takeover</span>
+        </button>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

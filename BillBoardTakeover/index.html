@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BillBoard Takeover</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Loading screen -->
+    <div id="loading">
+      <div class="loading-box">
+        <h1>BillBoard Takeover</h1>
+        <p id="loading-status">Loading optimized city &amp; car...</p>
+        <div class="loading-bar"><div id="loading-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Clean Minimal HUD -->
+    <div id="hud">
+      <!-- Return directly to Root Lobby -->
+      <a id="back-lobby-link" href="../" title="Back to Lobby" aria-label="Back to Lobby" style="position:fixed;top:14px;left:14px;pointer-events:auto;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(14,18,26,0.78);border:1px solid rgba(255,255,255,0.20);color:#f4f7fc;font-size:18px;font-weight:700;line-height:1;text-decoration:none;backdrop-filter:blur(12px);">←</a>
+
+      <!-- Top-Right Glassy Colour Grade Icon Toggle (Click or Ctrl+O) -->
+      <div id="grade-menu-wrap">
+        <button id="grade-icon-btn" class="glass-icon-btn" title="Settings &amp; Colour Grade (Ctrl+O)" aria-label="Settings" aria-expanded="false">
+          <svg viewBox="0 0 80 64" width="24" height="20" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round">
+            <line x1="12" y1="8" x2="12" y2="31" />
+            <circle cx="12" cy="38" r="5.6" fill="rgba(14,18,24,0.88)" />
+            <line x1="12" y1="45" x2="12" y2="56" />
+
+            <line x1="30.5" y1="8" x2="30.5" y2="15" />
+            <circle cx="30.5" cy="22" r="5.6" fill="rgba(14,18,24,0.88)" />
+            <line x1="30.5" y1="29" x2="30.5" y2="56" />
+
+            <line x1="49.5" y1="8" x2="49.5" y2="36" />
+            <circle cx="49.5" cy="43" r="5.6" fill="rgba(14,18,24,0.88)" />
+            <line x1="49.5" y1="50" x2="49.5" y2="56" />
+
+            <line x1="68" y1="8" x2="68" y2="23" />
+            <circle cx="68" cy="30" r="5.6" fill="rgba(14,18,24,0.88)" />
+            <line x1="68" y1="37" x2="68" y2="56" />
+          </svg>
+        </button>
+
+        <div id="grade-panel" class="glass-popover">
+          <div class="grade-header">
+            <span class="lbl">SETTINGS &amp; GRADE</span>
+            <span class="grade-shortcut">Ctrl + O</span>
+          </div>
+          <div id="grade-body">
+            <div class="grade-presets">
+              <button data-gp="cinema" class="q-btn gp-btn active">Cinema</button>
+              <button data-gp="reference" class="q-btn gp-btn">Ref</button>
+              <button data-gp="golden" class="q-btn gp-btn">Golden</button>
+              <button data-gp="noir" class="q-btn gp-btn">Noir</button>
+            </div>
+            <label class="g-row">
+              <span>Exposure</span>
+              <input id="g-exposure" type="range" min="0.5" max="1.6" step="0.01" value="0.96" />
+              <b id="v-exposure">0.96</b>
+            </label>
+            <label class="g-row">
+              <span>Contrast</span>
+              <input id="g-contrast" type="range" min="0.6" max="1.6" step="0.01" value="1.18" />
+              <b id="v-contrast">1.18</b>
+            </label>
+            <label class="g-row">
+              <span>Saturation</span>
+              <input id="g-saturation" type="range" min="0" max="1.8" step="0.01" value="0.92" />
+              <b id="v-saturation">0.92</b>
+            </label>
+            <label class="g-row">
+              <span>Warmth</span>
+              <input id="g-warmth" type="range" min="-0.4" max="0.4" step="0.01" value="0.04" />
+              <b id="v-warmth">0.04</b>
+            </label>
+            <label class="g-row">
+              <span>Vignette</span>
+              <input id="g-vignette" type="range" min="0" max="0.6" step="0.01" value="0.28" />
+              <b id="v-vignette">0.28</b>
+            </label>
+            <div class="settings-divider"></div>
+            <div class="settings-row">
+              <span class="lbl">VISIBILITY</span>
+              <button id="nolod-btn" class="q-btn" title="Show ALL tiles &amp; props (no hiding)">No LOD: OFF</button>
+            </div>
+            <div class="settings-row">
+              <span class="lbl">AUDIO</span>
+              <button id="sound-btn" class="q-btn active" title="Toggle engine sound">Sound: ON</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live GPS Route Badge right above Minimap -->
+      <div id="nav-badge" class="panel">
+        <span class="nav-dot"></span>
+        <span id="nav-distance">BILLBOARD • -- m</span>
+      </div>
+
+      <!-- Accurate Circular Minimap (Bottom Left — Tap or press M for full city map!) -->
+      <div id="minimap-widget" title="Tap or press M to open full city map">
+        <div class="minimap-north-tri"></div>
+        <div class="minimap-ring">
+          <canvas id="minimap-canvas" width="220" height="220"></canvas>
+        </div>
+      </div>
+
+      <!-- Full-Screen Expandable City Map Overlay -->
+      <div id="map-overlay">
+        <div class="map-modal">
+          <div class="map-modal-header">
+            <span class="map-title">BILLBOARD TAKEOVER — CITY MAP</span>
+            <span class="map-legend">
+              <i class="lg-route"></i> Route
+              <i class="lg-g1"></i> G1 Start
+              <i class="lg-g2"></i> G2 Garage
+              <i class="lg-pin"></i> Billboard
+            </span>
+            <button id="map-close-btn" class="q-btn">Close (M)</button>
+          </div>
+          <canvas id="fullmap-canvas" width="640" height="640"></canvas>
+        </div>
+      </div>
+
+      <!-- Neon Racing Speedometer (Bottom Right — matched to user reference!) -->
+      <div id="speedometer" aria-label="Speedometer">
+        <svg viewBox="0 0 240 240" class="speedo-svg">
+          <defs>
+            <linearGradient id="neonOuterGrad" x1="12%" y1="88%" x2="88%" y2="88%">
+              <stop offset="0%" stop-color="#0066ff" />
+              <stop offset="28%" stop-color="#00c8ff" />
+              <stop offset="52%" stop-color="#d926b6" />
+              <stop offset="76%" stop-color="#ff4500" />
+              <stop offset="100%" stop-color="#ff1a00" />
+            </linearGradient>
+            <linearGradient id="needleGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#ff2e00" />
+              <stop offset="65%" stop-color="#ff7a00" />
+              <stop offset="100%" stop-color="#ffd280" />
+            </linearGradient>
+            <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3.2" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <radialGradient id="dialBgGrad" cx="50%" cy="46%" r="54%">
+              <stop offset="0%" stop-color="#111827" />
+              <stop offset="72%" stop-color="#070a12" />
+              <stop offset="100%" stop-color="#030508" />
+            </radialGradient>
+          </defs>
+
+          <!-- Outer metallic dark bezel -->
+          <circle cx="120" cy="120" r="114" fill="url(#dialBgGrad)" stroke="#2d3748" stroke-width="2.5" />
+          <circle cx="120" cy="120" r="109" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+
+          <!-- Glowing outer full neon rainbow arc (260° sweep: 140° -> 40°) -->
+          <path d="M 46.5 181.7 A 96 96 0 1 1 193.5 181.7"
+                fill="none" stroke="url(#neonOuterGrad)" stroke-width="5.5"
+                stroke-linecap="round" filter="url(#neonGlow)" />
+
+          <!-- Faint inner double glowing arc around center cap -->
+          <path d="M 86.2 148.3 A 44 44 0 1 1 153.8 148.3"
+                fill="none" stroke="url(#neonOuterGrad)" stroke-width="2.8"
+                stroke-linecap="round" opacity="0.88" filter="url(#neonGlow)" />
+
+          <!-- Subtle decorative inner thin ring cradling digital readout -->
+          <path d="M 46.5 181.7 L 76.0 156.9 A 56 56 0 1 1 164.0 156.9 L 193.5 181.7"
+                fill="none" stroke="rgba(160,195,235,0.18)" stroke-width="1.2" />
+
+          <!-- Crisp ticks populated dynamically by JS for exact 0..160 km/h spacing -->
+          <g id="speedo-ticks"></g>
+
+          <!-- Scale labels aligned mathematically to real 0..160 km/h ticks -->
+          <text x="57" y="128" class="speedo-num">20</text>
+          <text x="86" y="68" class="speedo-num">60</text>
+          <text x="154" y="68" class="speedo-num">100</text>
+          <text x="178" y="96" class="speedo-num">120</text>
+
+          <!-- Active fiery glowing orange needle -->
+          <g id="speedo-needle" transform="rotate(-130 120 120)">
+            <polygon points="116.5,128 123.5,128 121.1,36 118.9,36"
+                     fill="url(#needleGrad)" filter="url(#neonGlow)" />
+            <circle cx="120" cy="120" r="14" fill="#0b0e14" stroke="#ff5500" stroke-width="2.2" />
+            <circle cx="120" cy="120" r="7" fill="#181c24" stroke="rgba(255,140,60,0.45)" stroke-width="1" />
+          </g>
+        </svg>
+
+        <!-- Glowing electric-blue digital readout + stacked KM/h / SPEED -->
+        <div class="speedo-digital">
+          <span id="speedo-kmh">0</span>
+          <div class="speedo-labels">
+            <span class="sp-unit">KM / h</span>
+            <span class="sp-lbl">SPEED</span>
+          </div>
+        </div>
+        <div class="speedo-submeta">
+          <span id="speedo-gear">N</span>
+          <span id="speedo-brk">BRK</span>
+        </div>
+      </div>
+
+      <div id="controls-hint" class="panel">
+        <b>WASD/Arrows</b> Drive &nbsp;•&nbsp;
+        <b>Mouse</b> Look &nbsp;•&nbsp;
+        <b>L</b> Lights: <span id="stat-lights">ON</span> &nbsp;•&nbsp;
+        <b>M</b> Map &nbsp;•&nbsp;
+        <b>Space</b> Brake &nbsp;•&nbsp;
+        <b>R</b> Realign Road &nbsp;•&nbsp;
+        <b>H</b> Garage &nbsp;•&nbsp;
+        <b>Ctrl+O</b> Grade
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

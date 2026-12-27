@@ -754,7 +754,7 @@ export class CarController {
 
   update(dt) {
     if (!this.active) return;
-    // Clamp dt so tab-switching doesn't teleport the car
+    // Clamp dt safely so physics stays 100% real-time & snappy
     const step = Math.min(dt, 0.05);
 
     // Balanced speed-sensitive steering (nimble at city speeds, steady on highways)

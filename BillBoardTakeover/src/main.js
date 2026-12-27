@@ -66,7 +66,7 @@ const speedoTicks = document.getElementById('speedo-ticks');
 const params = new URLSearchParams(window.location.search);
 let currentQualityKey = DEFAULT_QUALITY; // Default: High (per user request)
 let currentQuality = QUALITY_PRESETS[currentQualityKey];
-let noLodMode = params.get('nolod') !== '0';
+let noLodMode = params.get('nolod') === '1';
 
 // Renderer — AgX tone mapping + clean night HDR pipeline (fast swap-chain, no buffer copy lag!)
 const renderer = new THREE.WebGLRenderer({
@@ -710,10 +710,16 @@ function animate(now) {
   if (elapsed < minFrameMs - 1) return;
 
   lastFrameTime = now - (elapsed % minFrameMs);
-  const dt = Math.min((now - lastTickTime) / 1000, 0.05);
+  // Real-time clamped frame delta (up to 0.15s) stepped cleanly so car NEVER goes slow-motion on dips!
+  const realDt = Math.min((now - lastTickTime) / 1000, 0.15);
   lastTickTime = now;
-
-  carController.update(dt);
+  let rem = realDt;
+  while (rem > 0) {
+    const sub = Math.min(rem, 0.033);
+    carController.update(sub);
+    rem -= sub;
+  }
+  const dt = Math.min(realDt, 0.05);
   if (engineAudio.started) {
     engineAudio.update(
       carController.speed,

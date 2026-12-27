@@ -324,8 +324,12 @@ export class CityManager {
       const tile = this.tiles[i];
 
       let nextState = 'full';
-      if (!this.noLod) {
-        const dist = Math.hypot(tile.center.x - carPos.x, tile.center.z - carPos.z);
+      const dist = Math.hypot(tile.center.x - carPos.x, tile.center.z - carPos.z);
+      if (this.noLod) {
+        // Keep ALL 49 city tiles, buildings, skyscrapers, roads, trees & lamps 100% visible!
+        // Hide only microscopic distant clutter (trash cans = 72k tris, AC units = 16k tris, vents) > 260m.
+        nextState = dist > 260 ? 'noprops' : 'full';
+      } else {
         if (dist > quality.tileHideRadius) {
           nextState = 'hidden';
         } else if (dist > quality.propHideRadius) {

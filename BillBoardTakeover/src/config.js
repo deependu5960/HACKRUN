@@ -29,7 +29,7 @@ export const QUALITY_PRESETS = {
   },
   high: {
     label: 'High',
-    fpsCap: 60, // silky smooth 60 FPS driving (no artificial 30 FPS sluggish cap!)
+    fpsCap: 30, // rock-steady locked 30 FPS pacing (exact 07f0f9d smoothness, zero 60<->30 building judder!)
     pixelRatio: 1, // crisp native fill-rate (cuts GPU load ~2.25x on HiDPI laptops!)
     propHideRadius: 290,
     tileHideRadius: 720,

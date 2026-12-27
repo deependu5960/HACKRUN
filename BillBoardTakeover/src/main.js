@@ -701,24 +701,17 @@ async function loadAssets() {
 
 let lastFrameTime = performance.now();
 let lastTickTime = performance.now();
-let smoothDt = 1 / 60;
 
 function animate(now) {
   requestAnimationFrame(animate);
 
-  if (currentQuality.fpsCap < 60) {
-    const minFrameMs = 1000 / currentQuality.fpsCap;
-    const elapsed = now - lastFrameTime;
-    if (elapsed < minFrameMs - 1) return;
-    lastFrameTime = now - (elapsed % minFrameMs);
-  } else {
-    lastFrameTime = now;
-  }
-  const rawDt = Math.min((now - lastTickTime) / 1000, 0.05);
+  const minFrameMs = 1000 / currentQuality.fpsCap;
+  const elapsed = now - lastFrameTime;
+  if (elapsed < minFrameMs - 1) return;
+
+  lastFrameTime = now - (elapsed % minFrameMs);
+  const dt = Math.min((now - lastTickTime) / 1000, 0.05);
   lastTickTime = now;
-  // Light frame-time smoothing eliminates visible building/camera micro-judder during frame variance!
-  smoothDt = smoothDt * 0.72 + rawDt * 0.28;
-  const dt = Math.max(0.004, Math.min(0.04, smoothDt));
 
   carController.update(dt);
   if (engineAudio.started) {

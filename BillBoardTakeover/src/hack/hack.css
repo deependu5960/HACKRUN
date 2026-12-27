@@ -2216,3 +2216,64 @@
   line-height: 1.45;
   word-break: break-word;
 }
+
+/* ── Xfce Alt+Tab / Alt+` Window Switcher HUD ────────────────────────────── */
+#kali-win-switcher {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.72);
+  max-width: 90%;
+  overflow-x: auto;
+}
+
+#kali-win-switcher.hidden {
+  display: none;
+}
+
+.kws-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 82px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kws-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.kws-item.active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #38bdf8;
+  color: #f8fafc;
+}
+
+.kws-ico {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kws-ico svg {
+  width: 26px;
+  height: 26px;
+}

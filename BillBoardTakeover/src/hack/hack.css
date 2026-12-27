@@ -2009,3 +2009,210 @@
     display: none;
   }
 }
+
+/* ── Authentic Linux TigerVNC Pop-up Dialogs ─────────────────────────────── */
+.tigervnc-dialog {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  width: min(460px, 92%);
+  background: #232731;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(15, 23, 42, 0.8);
+  color: #e2e8f0;
+  font-family: 'Segoe UI', 'Ubuntu', 'DejaVu Sans', system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.tigervnc-dialog.tvnc-auth-size {
+  width: min(370px, 88%);
+}
+
+.tigervnc-dialog.tvnc-err-size {
+  width: min(390px, 88%);
+}
+
+.tigervnc-dialog.hidden {
+  display: none;
+}
+
+.tvnc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  background: linear-gradient(180deg, #2d3340, #1f242e);
+  border-bottom: 1px solid #334155;
+  cursor: move;
+  user-select: none;
+}
+
+.tvnc-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.tvnc-close {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tvnc-close:hover {
+  background: #dc2626;
+  color: #fff;
+}
+
+.tvnc-body {
+  padding: 16px 16px 14px;
+  background: #1e222b;
+}
+
+.tvnc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.tvnc-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tvnc-row label {
+  min-width: 78px;
+  font-size: 12px;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.tvnc-row input,
+.tvnc-select {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 9px;
+  border-radius: 3px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  outline: none;
+}
+
+.tvnc-row input:focus,
+.tvnc-select:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+}
+
+.tvnc-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.tvnc-note {
+  font-size: 11px;
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  border-radius: 3px;
+  padding: 6px 8px;
+}
+
+.tvnc-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.tvnc-actions-left,
+.tvnc-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tvnc-btn {
+  padding: 5px 11px;
+  border-radius: 3px;
+  border: 1px solid #475569;
+  background: #2b3240;
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.tvnc-btn:hover {
+  background: #364152;
+  border-color: #64748b;
+}
+
+.tvnc-btn.primary {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.tvnc-btn.primary:hover {
+  background: #1d4ed8;
+}
+
+.tvnc-auth-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.tvnc-auth-ico {
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.tvnc-auth-ico.err {
+  color: #f87171;
+}
+
+.tvnc-auth-host {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.tvnc-auth-sub {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.tvnc-err-msg {
+  font-size: 12px;
+  color: #fecaca;
+  line-height: 1.45;
+  word-break: break-word;
+}

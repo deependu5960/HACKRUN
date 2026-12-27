@@ -389,9 +389,6 @@ export class CityCollision {
     this._bakeMinimapCanvas(buildingMeshes);
 
     this.ready = true;
-    console.log(
-      `[CityCollision] Ready: ${this.cols}x${this.rows} grid, ${this.objSolidCells} exact 0.5m barrier/pole/object cells.`
-    );
   }
 
   /**

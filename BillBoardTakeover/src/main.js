@@ -20,6 +20,10 @@ import { BillboardScreen } from './hack/billboardScreen.js';
 import { HackState } from './hack/hackState.js';
 import { WifiRadar } from './hack/wifiRadar.js';
 import { LaptopOverlay } from './hack/laptopOverlay.js';
+import { ChaseAudio } from './police/chaseAudio.js';
+import { ChaseEffects } from './police/chaseEffects.js';
+import { ChaseHud } from './police/chaseHud.js';
+import { PoliceManager } from './police/policeManager.js';
 
 const canvas = document.getElementById('game-canvas');
 const loadingEl = document.getElementById('loading');
@@ -64,12 +68,12 @@ let currentQualityKey = DEFAULT_QUALITY; // Default: High (per user request)
 let currentQuality = QUALITY_PRESETS[currentQualityKey];
 let noLodMode = params.get('nolod') !== '0';
 
-// Renderer — AgX tone mapping + clean night HDR pipeline
+// Renderer — AgX tone mapping + clean night HDR pipeline (fast swap-chain, no buffer copy lag!)
 const renderer = new THREE.WebGLRenderer({
   canvas,
   antialias: currentQuality.antialias,
   powerPreference: 'high-performance',
-  preserveDrawingBuffer: true,
+  preserveDrawingBuffer: false,
 });
 const initPr = currentQualityKey === 'high'
   ? Math.min(window.devicePixelRatio || 1, currentQuality.pixelRatio)
@@ -136,6 +140,7 @@ if (!params.get('car')) {
 // Start realistic combustion-pulse engine audio on first user gesture (browser autoplay safe!)
 const unlockEngineAudio = () => {
   if (!engineAudio.started) engineAudio.startForCar(activeCarSpec.id);
+  chaseAudio.ensureContext(engineAudio.ctx || null);
 };
 window.addEventListener('keydown', unlockEngineAudio, { once: true });
 window.addEventListener('pointerdown', unlockEngineAudio, { once: true });
@@ -144,6 +149,7 @@ if (soundBtn) {
   soundBtn.addEventListener('click', () => {
     const nextMuted = !engineAudio.muted;
     engineAudio.setMuted(nextMuted);
+    chaseAudio.setMuted(nextMuted);
     soundBtn.textContent = nextMuted ? 'Sound: OFF' : 'Sound: ON';
     soundBtn.classList.toggle('active', !nextMuted);
     if (!nextMuted && !engineAudio.started) engineAudio.startForCar(activeCarSpec.id);
@@ -157,9 +163,63 @@ const routeNav = new RouteNavigator();
 const minimap = new MinimapController(cityCollision);
 const colorGrade = new ColorGradingPipeline(renderer, scene, camera);
 
-// In-car Wi-Fi Adapter (Ctrl+A), Gaming Kali Laptop (Alt+C) & Live 3D OLED Billboard!
+// In-car Wi-Fi Adapter (Ctrl+A), Gaming Kali Laptop (Alt+C), Billboard & Police Pursuit!
 const billboardScreen = new BillboardScreen(scene);
 const hackState = new HackState();
+const chaseAudio = new ChaseAudio();
+const chaseEffects = new ChaseEffects(scene, chaseAudio);
+const chaseHud = new ChaseHud({
+  onRetryChase: () => {
+    policeManager.reset();
+    const safe = policeManager._findOpenSpawnNear(0, 68, 0, 16);
+    carController.root.position.set(safe.x, SPAWN_POS.y, safe.z);
+    carController.root.rotation.set(0, Math.PI, 0);
+    carController.heading = Math.PI;
+    carController.speed = 0;
+    carController.lateralVel = 0;
+    carController.active = true;
+    const g = policeManager.getNearestGarage(carController.root.position);
+    routeNav.setTarget(g.x, g.z, `ESCAPE • ${g.id}`, true);
+    policeManager.startChase(carController.root.position, carController.heading);
+  },
+  onRestartAll: () => {
+    window.location.reload();
+  },
+});
+const policeManager = new PoliceManager(
+  scene,
+  cityCollision,
+  garageManager,
+  chaseAudio,
+  chaseEffects,
+  {
+    onStateChange: (st) => chaseHud.update(st, policeManager.flashRed),
+    onOutcome: (st) => chaseHud.showOutcome(st, hackState.hackFinishSec || 0),
+  }
+);
+
+// Trigger Escape GPS & Police Force on SEPARATE staggered frames -> ZERO post-hack hitch!
+let chaseQueued = false;
+hackState.onEvent(({ step }) => {
+  if (step === 'billboard_hacked' && !chaseQueued && policeManager.mode === 'idle') {
+    chaseQueued = true;
+    chaseAudio.ensureContext(engineAudio.ctx || null);
+    // Step 1: Close laptop cleanly & flip escape GPS route first
+    setTimeout(() => {
+      if (laptopOverlay.open) laptopOverlay.setOpen(false);
+      carController.active = true;
+      const ae = document.activeElement;
+      if (ae && ae !== document.body && typeof ae.blur === 'function') ae.blur();
+      const g = policeManager.getNearestGarage(carController.root.position);
+      routeNav.setTarget(g.x, g.z, `ESCAPE • ${g.id}`, true);
+    }, 950);
+    // Step 2: Activate pooled police units cleanly on a separate tick
+    setTimeout(() => {
+      if (policeManager.mode !== 'idle') return;
+      policeManager.startChase(carController.root.position, carController.heading);
+    }, 1500);
+  }
+});
 const wifiRadar = new WifiRadar(hackState, () => syncHudActionStates());
 const wifiIconBtn = document.getElementById('wifi-icon-btn');
 const wifiConnDot = document.getElementById('wifi-conn-dot');
@@ -441,9 +501,13 @@ function updateFollowCamera(dt) {
   const dist = 4.65 + camLongLag + revBlend * 0.45;
   const height = THREE.MathUtils.clamp(1.68 + revBlend * 0.25 + Math.sin(mousePitch) * 2.8, 0.85, 5.2);
 
+  const shake = policeManager.shakeAmount || 0;
+  const sx = shake > 0 ? (Math.random() - 0.5) * shake * 0.65 : 0;
+  const sy = shake > 0 ? (Math.random() - 0.5) * shake * 0.45 : 0;
+
   camera.position.set(
-    pos.x + backX * dist * Math.cos(mousePitch * 0.5) + rightX * camLatLag,
-    pos.y + height,
+    pos.x + backX * dist * Math.cos(mousePitch * 0.5) + rightX * camLatLag + sx,
+    pos.y + height + sy,
     pos.z + backZ * dist * Math.cos(mousePitch * 0.5) + rightZ * camLatLag
   );
   camLookAt.set(
@@ -508,23 +572,42 @@ window.addEventListener('resize', () => {
   colorGrade.setSize(window.innerWidth, window.innerHeight, pr);
 });
 
+let lastSpdKmh = -1;
+let lastSpdGear = '';
+let lastSpdBrk = null;
+let lastSpdAngle = '';
+
 function updateSpeedometer() {
   const kmh = carController.getSpeedKmh();
-  speedoKmh.textContent = String(kmh);
-  speedoGear.textContent = carController.getGearLabel();
-  speedoBrk.classList.toggle('on', carController.isBraking);
+  if (kmh !== lastSpdKmh) {
+    lastSpdKmh = kmh;
+    speedoKmh.textContent = String(kmh);
+  }
+  const gear = carController.getGearLabel();
+  if (gear !== lastSpdGear) {
+    lastSpdGear = gear;
+    speedoGear.textContent = gear;
+  }
+  const brk = carController.isBraking;
+  if (brk !== lastSpdBrk) {
+    lastSpdBrk = brk;
+    speedoBrk.classList.toggle('on', brk);
+  }
 
   // Needle sweeps smoothly -130° (0 km/h) -> +130° (160 km/h) matching reference dial!
   const speedFrac = THREE.MathUtils.clamp(kmh / 160, 0, 1);
-  const angle = -130 + speedFrac * 260;
-  speedoNeedle.setAttribute('transform', `rotate(${angle.toFixed(1)} 120 120)`);
+  const angleStr = (-130 + speedFrac * 260).toFixed(1);
+  if (angleStr !== lastSpdAngle) {
+    lastSpdAngle = angleStr;
+    speedoNeedle.setAttribute('transform', `rotate(${angleStr} 120 120)`);
+  }
 }
 
 // Load models
 async function loadAssets() {
   const loader = new GLTFLoader();
 
-  const loadWithProgress = (url, label, basePct, spanPct) =>
+  const loadWithProgress = (url, label, basePct, spanPct, attempt = 0) =>
     new Promise((resolve, reject) => {
       loadingStatus.textContent = label;
       loader.load(
@@ -539,7 +622,15 @@ async function loadAssets() {
             loadingFill.style.width = `${Math.min(99, p).toFixed(0)}%`;
           }
         },
-        reject
+        (err) => {
+          if (attempt < 2) {
+            setTimeout(() => {
+              loadWithProgress(url, label, basePct, spanPct, attempt + 1).then(resolve, reject);
+            }, 450 * (attempt + 1));
+          } else {
+            reject(err);
+          }
+        }
       );
     });
 
@@ -551,18 +642,18 @@ async function loadAssets() {
   );
   carController.setCar(carGltf.scene, activeCarSpec, activeCarColor || activeCarSpec.defaultColor);
 
-  const cityGltf = await loadWithProgress('../models/city.glb', 'Loading city (city.glb)...', 24, 52);
+  const cityGltf = await loadWithProgress('../models/city.glb', 'Loading city...', 24, 52);
   cityManager.initFromGltf(cityGltf);
 
   // Clear 2 opposite blocks BEFORE collision/satellite map so garages replace them seamlessly!
   garageManager.clearOppositeBlocks(cityManager.root);
 
-  // Build ultra-spacious clutter-free Pro Gaming Lobby Garages & Grand House Estates (instant, zero extra GLB!)
-  loadingStatus.textContent = 'Building spacious gaming lobby garages & grand estates...';
+  // Build safehouse garages and estates
+  loadingStatus.textContent = 'Preparing safehouses...';
   loadingFill.style.width = '88%';
   garageManager.initEstates();
 
-  loadingStatus.textContent = 'Building barriers, perimeter wall, GPS & satellite map...';
+  loadingStatus.textContent = 'Initializing navigation & map...';
   cityCollision.buildFromCity(cityManager.root, SPAWN_POS);
   garageManager.registerColliders(cityCollision);
   buildCityPerimeterWall(scene, {
@@ -599,43 +690,35 @@ async function loadAssets() {
     camera.lookAt(camTarget);
   }
 
-  loadingFill.style.width = '100%';
-  loadingStatus.textContent = 'Ready!';
-  setTimeout(() => loadingEl.classList.add('hidden'), 180);
+  loadingStatus.textContent = 'Entering city...';
+  loadingFill.style.width = '95%';
+  await policeManager.preloadModels(renderer, camera).catch(() => {});
 
-  window.__GAME_DEBUG__ = {
-    getStats: () => ({
-      tris: renderer.info.render.triangles,
-      calls: renderer.info.render.calls,
-      tiles: { ...cityManager.stats },
-      lampCount: nightLighting.lampPositions.length,
-      noLod: noLodMode,
-      quality: currentQualityKey,
-    }),
-    setCam: (x, y, z, tx, ty, tz) => {
-      camera.position.set(x, y, z);
-      camera.lookAt(tx, ty, tz);
-      renderer.info.autoReset = false;
-      renderer.info.reset();
-      colorGrade.render();
-      renderer.info.autoReset = true;
-    },
-  };
+  loadingFill.style.width = '100%';
+  loadingStatus.textContent = 'Ready';
+  setTimeout(() => loadingEl.classList.add('hidden'), 180);
 }
 
 let lastFrameTime = performance.now();
 let lastTickTime = performance.now();
+let smoothDt = 1 / 60;
 
 function animate(now) {
   requestAnimationFrame(animate);
 
-  const minFrameMs = 1000 / currentQuality.fpsCap;
-  const elapsed = now - lastFrameTime;
-  if (elapsed < minFrameMs - 1) return;
-
-  lastFrameTime = now - (elapsed % minFrameMs);
-  const dt = Math.min((now - lastTickTime) / 1000, 0.05);
+  if (currentQuality.fpsCap < 60) {
+    const minFrameMs = 1000 / currentQuality.fpsCap;
+    const elapsed = now - lastFrameTime;
+    if (elapsed < minFrameMs - 1) return;
+    lastFrameTime = now - (elapsed % minFrameMs);
+  } else {
+    lastFrameTime = now;
+  }
+  const rawDt = Math.min((now - lastTickTime) / 1000, 0.05);
   lastTickTime = now;
+  // Light frame-time smoothing eliminates visible building/camera micro-judder during frame variance!
+  smoothDt = smoothDt * 0.72 + rawDt * 0.28;
+  const dt = Math.max(0.004, Math.min(0.04, smoothDt));
 
   carController.update(dt);
   if (engineAudio.started) {
@@ -651,11 +734,28 @@ function animate(now) {
   cityManager.update(carController.root.position, currentQuality);
   garageManager.update(dt, carController.root.position);
   nightLighting.update(dt, carController.root.position, carController.heading);
+  if (policeManager.mode === 'chasing' && !laptopOverlay.open && !carController.active) {
+    carController.active = true;
+  }
+  policeManager.update(dt, carController);
+  chaseEffects.update(dt);
+  // Keep GPS locked onto nearest garage during active escape chase!
+  if (policeManager.mode === 'chasing' && routeNav.escapeMode) {
+    const ng = policeManager.getNearestGarage(carController.root.position);
+    if (ng && (routeNav.target.x !== ng.x || routeNav.target.z !== ng.z)) {
+      routeNav.setTarget(ng.x, ng.z, `ESCAPE • ${ng.id}`, true);
+    }
+  }
   updateFollowCamera(dt);
   updateSpeedometer();
   routeNav.update(carController.root.position);
   hackState.updateCarPosition(carController.root.position);
-  minimap.update(carController.root.position, carController.heading, routeNav.route);
+  minimap.update(
+    carController.root.position,
+    carController.heading,
+    routeNav.route,
+    policeManager.getMapMarkers()
+  );
 
   colorGrade.render();
 }
@@ -668,5 +768,5 @@ loadAssets()
   })
   .catch((err) => {
     console.error('Asset load failed:', err);
-    loadingStatus.textContent = `Error loading models: ${err.message}`;
+    loadingStatus.textContent = 'Unable to load game assets. Please refresh the page.';
   });

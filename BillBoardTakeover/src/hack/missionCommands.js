@@ -33,7 +33,7 @@ Billboard mission tools:
   hydra -P <wordlist> -t <threads> vnc://<host>:<port>
   python3 -m http.server <port>
   vncpasswd <file>
-  vncviewer [-passwd <file>] <host>:<port>`;
+  vncviewer [-passwd <file>] [-FullScreen] [-ViewOnly] [<host>:<display|::port>]`;
 
 const NEOFETCH_TEXT = `..............                                    kali@hackrun
             ..,;:ccc,.                            ------------
@@ -707,24 +707,69 @@ function handleDisplayTools(cmd, args, ctx) {
   }
 
   // vncviewer / xtigervncviewer
-  if (!state.isTargetNetwork()) {
-    print(`Unable to connect to ${TARGET_IP}:${VNC_PORT}. Connect to ${TARGET_SSID} first.`, 'err');
+  const fullScreen = args.some((a) => /^-fullscreen$/i.test(a));
+  const viewOnly = args.some((a) => /^-viewonly$/i.test(a));
+  const passFile = parseFlagValue(args, '-passwd');
+
+  // Collect positional host argument (skipping flags and flag values)
+  let rawTarget = '';
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (/^-(passwd|via|geometry|depth|qualitylevel|compresslevel)$/i.test(a)) {
+      i += 1;
+      continue;
+    }
+    if (a.startsWith('-')) continue;
+    rawTarget = a;
+    break;
+  }
+
+  print('TigerVNC Viewer 64-bit v1.13.1', 'dim');
+
+  // No host given -> open authentic Linux TigerVNC "VNC Viewer: Connection Details" dialog!
+  if (!rawTarget) {
+    if (typeof ctx.openVncDialog === 'function') {
+      ctx.openVncDialog({ fullScreen, viewOnly });
+    } else {
+      print('Usage: vncviewer [-passwd <file>] [-FullScreen] [-ViewOnly] <host>:<display|::port>', 'warn');
+    }
     return;
   }
 
-  const passFile = parseFlagValue(args, '-passwd');
-  const finishOpen = (pw) => {
-    if (pw === VNC_PASS) {
-      print('TigerVNC Viewer 64-bit v1.13.1', 'dim');
-      print('Connected to RFB server, using protocol version 3.8');
-      print('Authentication successful!', 'ok');
-      print('Desktop name: NovaStar-TB40-Display (1920x1080)', 'info');
-      print('[DISPLAY WINDOW OPENED]', 'ok');
-      openVnc();
-    } else {
-      print('Authentication failed: invalid display password.', 'err');
-    }
-  };
+  // Parse host:display (:0 -> 5900, :1 -> 5901) OR host::port OR host:port
+  let host = rawTarget;
+  let port = VNC_PORT;
+  const dbl = rawTarget.match(/^([a-zA-Z0-9.-]+)::(\d+)$/);
+  const sng = rawTarget.match(/^([a-zA-Z0-9.-]+):(\d+)$/);
+  if (dbl) {
+    host = dbl[1];
+    port = Number(dbl[2]);
+  } else if (sng) {
+    host = sng[1];
+    const n = Number(sng[2]);
+    port = n < 60 ? 5900 + n : n;
+  } else if (!/^[a-zA-Z0-9.-]+$/.test(rawTarget)) {
+    print(`vncviewer: unable to parse host '${rawTarget}'.`, 'err');
+    return;
+  }
+
+  // Perform real network/subnet handshake BEFORE asking for password!
+  if (!state.wifiConnected) {
+    print(`CConn: Unable to connect to socket: Network is unreachable (101)`, 'err');
+    return;
+  }
+  if (!state.isTargetNetwork()) {
+    print(`CConn: Unable to connect to socket: No route to host (113) (${host}:${port})`, 'err');
+    return;
+  }
+  if (host === GATEWAY_IP || host !== TARGET_IP || port !== VNC_PORT) {
+    print(`CConn: Unable to connect to socket: Connection refused (111) (${host}:${port})`, 'err');
+    return;
+  }
+
+  print(`CConn: connected to host ${host} port ${port}`);
+  print('CConnection: Server supports RFB protocol version 3.8', 'dim');
+  print('CConnection: Choosing security type VncAuth (2)', 'dim');
 
   if (passFile) {
     const abs = fs.resolvePath(passFile, tab.cwd);
@@ -733,9 +778,31 @@ function handleDisplayTools(cmd, args, ctx) {
       print(`vncviewer: Password file '${passFile}' not found.`, 'err');
       return;
     }
-    finishOpen(saved);
+    if (saved === VNC_PASS) {
+      print('Authentication successful!', 'ok');
+      print('Desktop name: NovaStar-TB40-Display (1920x1080)', 'info');
+      print('[DISPLAY WINDOW OPENED]', 'ok');
+      openVnc({ fullScreen, viewOnly });
+    } else {
+      print('CConnection: Authentication failure: invalid password.', 'err');
+    }
+    return;
+  }
+
+  // Interactive GUI password dialog ("VNC Authentication") pops up after successful RFB handshake!
+  if (typeof ctx.openVncAuth === 'function') {
+    ctx.openVncAuth({ host, port, fullScreen, viewOnly });
   } else {
-    prompt('Password: ', true, (pw) => finishOpen(pw));
+    prompt('Password: ', true, (pw) => {
+      if (pw === VNC_PASS) {
+        print('Authentication successful!', 'ok');
+        print('Desktop name: NovaStar-TB40-Display (1920x1080)', 'info');
+        print('[DISPLAY WINDOW OPENED]', 'ok');
+        openVnc({ fullScreen, viewOnly });
+      } else {
+        print('CConnection: Authentication failure: invalid password.', 'err');
+      }
+    });
   }
 }
 

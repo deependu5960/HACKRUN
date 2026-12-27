@@ -52,6 +52,8 @@ class MinHeap {
 export class RouteNavigator {
   constructor() {
     this.target = { x: 0, z: 0 }; // Central Billboard / Park
+    this.targetLabel = 'BILLBOARD';
+    this.escapeMode = false;
     this.collision = null;
 
     // 8m navigation graph built from real 2m CityCollision grid (~232x224 nodes)
@@ -113,7 +115,6 @@ export class RouteNavigator {
 
     this.lastCalcX = Infinity;
     this.lastCalcZ = Infinity;
-    console.log(`[RouteNavigator] Built real ${this.cols}x${this.rows} road A* graph.`);
   }
 
   _worldToNav(x, z) {
@@ -195,7 +196,7 @@ export class RouteNavigator {
 
     let found = false;
     let iters = 0;
-    const maxIters = 28000;
+    const maxIters = this.escapeMode ? 8000 : 12000;
 
     while (heap.size > 0 && iters < maxIters) {
       iters++;
@@ -266,18 +267,29 @@ export class RouteNavigator {
     return smooth;
   }
 
+  setTarget(x, z, label = 'BILLBOARD', escapeMode = false) {
+    this.target = { x, z };
+    this.targetLabel = label;
+    this.escapeMode = Boolean(escapeMode);
+    this.lastCalcX = Infinity;
+    this.lastCalcZ = Infinity;
+    this.route = [];
+  }
+
   /**
-   * Computes live road-following GPS route from carPos to the central Billboard (0, 0).
+   * Computes live road-following GPS route from carPos to the active target.
    */
   update(carPos) {
     const dx = carPos.x - this.target.x;
     const dz = carPos.z - this.target.z;
     const directDist = Math.hypot(dx, dz);
 
-    this.arrived = directDist < 72;
+    this.arrived = this.escapeMode ? directDist < 22 : directDist < 72;
 
+    // Avoid costly 12k-iteration A* recalculation every 0.4s while driving fast -> zero city stutter!
+    const recalcGap = this.escapeMode ? 52 : 38;
     if (
-      Math.hypot(carPos.x - this.lastCalcX, carPos.z - this.lastCalcZ) < 12 &&
+      Math.hypot(carPos.x - this.lastCalcX, carPos.z - this.lastCalcZ) < recalcGap &&
       this.route.length > 0
     ) {
       return;
@@ -288,7 +300,7 @@ export class RouteNavigator {
     if (!this.navGrid || !this.collision) return;
 
     if (this.arrived) {
-      this.route = [{ x: carPos.x, z: carPos.z }, { x: 0, z: 0 }];
+      this.route = [{ x: carPos.x, z: carPos.z }, { x: this.target.x, z: this.target.z }];
       this.distanceMeters = Math.round(directDist);
     } else {
       const pts = this._computeAStar(carPos.x, carPos.z, this.target.x, this.target.z);
@@ -301,15 +313,20 @@ export class RouteNavigator {
     }
 
     if (this.distEl && this.badgeEl) {
-      if (this.arrived) {
-        this.distEl.textContent = 'ARRIVED • BILLBOARD!';
-        this.badgeEl.classList.add('arrived');
-      } else {
-        const txt = this.distanceMeters >= 1000
-          ? `${(this.distanceMeters / 1000).toFixed(2)} km`
-          : `${this.distanceMeters} m`;
-        this.distEl.textContent = `BILLBOARD • ${txt}`;
-        this.badgeEl.classList.remove('arrived');
+      const nextText = this.arrived
+        ? `ARRIVED • ${this.targetLabel}!`
+        : `${this.targetLabel} • ${
+            this.distanceMeters >= 1000
+              ? `${(this.distanceMeters / 1000).toFixed(2)} km`
+              : `${this.distanceMeters} m`
+          }`;
+      if (this._lastDistText !== nextText) {
+        this._lastDistText = nextText;
+        this.distEl.textContent = nextText;
+      }
+      if (this._lastArrived !== this.arrived) {
+        this._lastArrived = this.arrived;
+        this.badgeEl.classList.toggle('arrived', this.arrived);
       }
     }
   }

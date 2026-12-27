@@ -419,10 +419,6 @@ export class NightLightingManager {
 
     // 5. Billboard: tiny circular red TV power indicator dot beneath pure-black OLED screen
     this._buildBillboardTvIndicator();
-
-    console.log(
-      `[NightLighting] Existing streetlamps lit: ${this.lampPositions.length}, Sidewalk/Parking washes: ${swPk.length}, City trees: ${this.treePositions.length}`
-    );
   }
 
   _buildNaturalRoadLampPools() {
@@ -675,14 +671,28 @@ export class NightLightingManager {
 
       const lampBudget = Math.min(this.lampLights.length, Math.max(3, this.maxDynamicLights - 3));
       if (this.lampPositions.length > 0) {
-        const rankedLamps = this.lampPositions
-          .map((p) => ({ p, d2: (p.x - focusX) ** 2 + (p.z - focusZ) ** 2 }))
-          .sort((a, b) => a.d2 - b.d2);
+        // Zero-allocation top-K scan (eliminates ~8000-element .map().sort() GC spikes every 8m!)
+        const topIdx = new Int32Array(lampBudget).fill(-1);
+        const topD2 = new Float64Array(lampBudget).fill(Infinity);
+        for (let j = 0; j < this.lampPositions.length; j++) {
+          const p = this.lampPositions[j];
+          const dx = p.x - focusX;
+          const dz = p.z - focusZ;
+          const d2 = dx * dx + dz * dz;
+          if (d2 >= topD2[lampBudget - 1]) continue;
+          let k = lampBudget - 1;
+          while (k > 0 && d2 < topD2[k - 1]) {
+            topD2[k] = topD2[k - 1];
+            topIdx[k] = topIdx[k - 1];
+            k--;
+          }
+          topD2[k] = d2;
+          topIdx[k] = j;
+        }
 
         for (let i = 0; i < this.lampLights.length; i++) {
-          if (i < lampBudget && i < rankedLamps.length) {
-            const p = rankedLamps[i].p;
-            // Placed directly at the real streetlamp luminaire tip (natural downward spread across wide roads)
+          if (i < lampBudget && topIdx[i] >= 0) {
+            const p = this.lampPositions[topIdx[i]];
             this.lampLights[i].position.set(p.x, p.y - 0.15, p.z);
             this.lampLights[i].visible = true;
           } else {
@@ -693,15 +703,30 @@ export class NightLightingManager {
 
       const treeBudget = Math.min(this.treeLights.length, 6);
       if (this.treePositions.length > 0) {
-        const rankedTrees = this.treePositions
-          .map((p, idx) => ({ p, idx, d2: (p.x - carPos.x) ** 2 + (p.z - carPos.z) ** 2 }))
-          .sort((a, b) => a.d2 - b.d2);
+        const topIdx = new Int32Array(treeBudget).fill(-1);
+        const topD2 = new Float64Array(treeBudget).fill(Infinity);
+        for (let j = 0; j < this.treePositions.length; j++) {
+          const p = this.treePositions[j];
+          const dx = p.x - carPos.x;
+          const dz = p.z - carPos.z;
+          const d2 = dx * dx + dz * dz;
+          if (d2 >= topD2[treeBudget - 1]) continue;
+          let k = treeBudget - 1;
+          while (k > 0 && d2 < topD2[k - 1]) {
+            topD2[k] = topD2[k - 1];
+            topIdx[k] = topIdx[k - 1];
+            k--;
+          }
+          topD2[k] = d2;
+          topIdx[k] = j;
+        }
 
         for (let i = 0; i < this.treeLights.length; i++) {
-          if (i < treeBudget && i < rankedTrees.length) {
-            const t = rankedTrees[i];
-            this.treeLights[i].position.set(t.p.x, 2.0, t.p.z);
-            this.treeLights[i].color.copy(this.accentColors[t.idx % this.accentColors.length]);
+          if (i < treeBudget && topIdx[i] >= 0) {
+            const idx = topIdx[i];
+            const p = this.treePositions[idx];
+            this.treeLights[i].position.set(p.x, 2.0, p.z);
+            this.treeLights[i].color.copy(this.accentColors[idx % this.accentColors.length]);
             this.treeLights[i].visible = true;
           } else {
             this.treeLights[i].visible = false;

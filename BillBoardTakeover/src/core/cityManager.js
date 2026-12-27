@@ -1,11 +1,9 @@
 import * as THREE from 'three';
 import {
   createParkingAsphaltTexture,
-  createWetRoadRoughnessMap,
 } from './look.js';
 import {
   createBuildingWindowEmissiveMap,
-  createBillboardScreenTexture,
 } from './nightLighting.js';
 
 // ONLY genuinely small props may be hidden at distance.
@@ -53,9 +51,7 @@ export class CityManager {
 
     // Tiny procedural textures generated once (zero network cost)
     this.parkingAsphaltTex = createParkingAsphaltTexture();
-    this.wetRoadRoughTex = createWetRoadRoughnessMap();
     this.buildingWinEmissiveTex = createBuildingWindowEmissiveMap();
-    this.billboardScreenTex = createBillboardScreenTexture();
   }
 
   initFromGltf(gltf) {
@@ -272,7 +268,6 @@ export class CityManager {
     }
 
     this.stats.tilesTotal = this.tiles.length;
-    console.log(`[CityManager] Matched ${this.tiles.length} city tiles (first: ${this.tiles[0]?.name || 'none'}).`);
 
     // Fallback ground plane far beneath roads so horizon/edges never show blank void
     const groundGeo = new THREE.PlaneGeometry(2800, 2800);
@@ -285,6 +280,8 @@ export class CityManager {
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.25;
     ground.name = 'SafetyGroundPlane';
+    ground.matrixAutoUpdate = false;
+    ground.updateMatrix();
     this.scene.add(ground);
 
     return {

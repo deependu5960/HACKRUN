@@ -4,6 +4,10 @@ import { LobbyScene } from './lobby/lobbyScene.js';
 
 // ── DOM References ─────────────────────────────────────────────────────────────
 const lobbyCanvas = document.getElementById('lobby-canvas');
+const lobbyLoadingEl = document.getElementById('lobby-loading');
+const llStatusEl = document.getElementById('ll-status');
+const llFillEl = document.getElementById('ll-fill');
+const llPctEl = document.getElementById('ll-pct');
 const carLoaderPill = document.getElementById('lobby-car-loader');
 
 const carPrevBtn = document.getElementById('car-prev-btn');
@@ -30,6 +34,7 @@ const playSubLabel = document.getElementById('play-sub-label');
 // ── State ──────────────────────────────────────────────────────────────────────
 let selectedCarIdx = 0; // Default: Toyota Supra MK5
 let selectedChallengeId = CHALLENGES[0].id;
+let fleetReady = false;
 const selectedColors = new Map();
 CARS.forEach((c) => selectedColors.set(c.id, c.defaultColor));
 
@@ -161,9 +166,10 @@ async function selectCar(idx) {
   }
 }
 
-carPrevBtn.addEventListener('click', () => selectCar(selectedCarIdx - 1));
-carNextBtn.addEventListener('click', () => selectCar(selectedCarIdx + 1));
+carPrevBtn.addEventListener('click', () => fleetReady && selectCar(selectedCarIdx - 1));
+carNextBtn.addEventListener('click', () => fleetReady && selectCar(selectedCarIdx + 1));
 window.addEventListener('keydown', (e) => {
+  if (!fleetReady) return;
   if (e.code === 'ArrowLeft') selectCar(selectedCarIdx - 1);
   if (e.code === 'ArrowRight') selectCar(selectedCarIdx + 1);
 });
@@ -197,6 +203,17 @@ function animate(now) {
   lobbyScene.update(dt);
 }
 
+// ── Preload ALL 6 Lobby Cars Once on Boot -> 0ms Instant Switching! ────────────
 renderChallengeSelector();
-selectCar(0);
-requestAnimationFrame(animate);
+(async () => {
+  await lobbyScene.preloadAllCars(CARS, selectedColors, (frac, _done, _total, label) => {
+    const pct = Math.min(100, Math.round(frac * 100));
+    if (llFillEl) llFillEl.style.width = `${pct}%`;
+    if (llPctEl) llPctEl.textContent = `${pct}%`;
+    if (llStatusEl && label) llStatusEl.textContent = label;
+  });
+  await selectCar(0);
+  fleetReady = true;
+  requestAnimationFrame(animate);
+  setTimeout(() => lobbyLoadingEl?.classList.add('hidden'), 120);
+})();

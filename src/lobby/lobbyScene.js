@@ -138,6 +138,8 @@ export class LobbyScene {
     this.canvas = canvas;
     this.loader = new GLTFLoader();
     this.carCache = new Map();
+    this.readyCars = new Map();   // pre-normalized THREE.Group kept in stage (visible=false when inactive)
+    this.readyColors = new Map(); // last applied paint hex per carId
     this.active = true;
 
     this.scene = new THREE.Scene();
@@ -419,49 +421,147 @@ export class LobbyScene {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
   }
 
-  async showCar(carSpec, hexColor, onProgress) {
-    this.currentCarSpec = carSpec;
-    this.currentColor = hexColor || carSpec.defaultColor;
-
-    let template = this.carCache.get(carSpec.id);
-    if (!template) {
-      if (onProgress) onProgress(true, `Loading ${carSpec.name}...`);
-      const gltf = await new Promise((resolve, reject) => {
-        this.loader.load(carSpec.modelUrl, resolve, undefined, reject);
-      });
-      template = gltf.scene;
-      template.traverse((obj) => {
-        if (!obj.isMesh) return;
-        if (Array.isArray(obj.material)) {
-          obj.material = obj.material.map((m) => (m ? m.clone() : m));
-        } else if (obj.material) {
-          obj.material = obj.material.clone();
-        }
-      });
-      this.carCache.set(carSpec.id, template);
-      if (onProgress) onProgress(false, '');
-    }
-
-    if (this.currentCarObj) {
-      this.stage.remove(this.currentCarObj);
-      this.currentCarObj = null;
-    }
-
-    const cloned = template.clone(true);
-    cloned.traverse((obj) => {
+  _prepareCarRig(rawScene, carSpec, hexColor) {
+    const model = rawScene.clone(true);
+    model.traverse((obj) => {
       if (!obj.isMesh) return;
-      if (Array.isArray(obj.material)) {
-        obj.material = obj.material.map((m) => (m ? m.clone() : m));
-      } else if (obj.material) {
-        obj.material = obj.material.clone();
-      }
+      const srcMats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      const clonedMats = srcMats.map((m) => {
+        if (!m) return m;
+        const c = m.clone();
+        // Disable expensive physical transmission double-render in the lobby showroom too!
+        if (c.transmission && c.transmission > 0) {
+          c.transmission = 0;
+          if ('thickness' in c) c.thickness = 0;
+          c.transparent = true;
+          c.opacity = /red|tail|light|head|lens|blinker|daylight|reflector/i.test(c.name || '') ? 0.62 : 0.42;
+          c.depthWrite = false;
+          c.roughness = 0.08;
+          c.metalness = 0.15;
+          c.needsUpdate = true;
+        }
+        return c;
+      });
+      obj.material = Array.isArray(obj.material) ? clonedMats : clonedMats[0];
     });
 
-    const normalized = normalizeCarModel(cloned, carSpec);
-    applyCarPaintColor(normalized, carSpec, this.currentColor);
-
+    const normalized = normalizeCarModel(model, carSpec);
+    applyCarPaintColor(normalized, carSpec, hexColor || carSpec.defaultColor);
+    normalized.visible = false;
     this.stage.add(normalized);
-    this.currentCarObj = normalized;
+    this.readyCars.set(carSpec.id, normalized);
+    this.readyColors.set(carSpec.id, (hexColor || carSpec.defaultColor).toLowerCase());
+    return normalized;
+  }
+
+  _loadGltfWithRetry(url, onByteProgress, attempt = 0) {
+    return new Promise((resolve, reject) => {
+      this.loader.load(
+        url,
+        resolve,
+        onByteProgress,
+        (err) => {
+          if (attempt < 2) {
+            setTimeout(() => {
+              this._loadGltfWithRetry(url, onByteProgress, attempt + 1).then(resolve, reject);
+            }, 400 * (attempt + 1));
+          } else {
+            reject(err);
+          }
+        }
+      );
+    });
+  }
+
+  /**
+   * Preloads, normalizes & GPU-compiles ALL lobby cars ONCE on initial load
+   * so switching between cars in the carousel is TRUE 0.0ms instant!
+   */
+  async preloadAllCars(cars, colorMap, onProgress) {
+    const total = cars.length;
+    const perCarFrac = new Float32Array(total);
+    let doneCount = 0;
+
+    const emit = (label) => {
+      if (!onProgress) return;
+      let sum = 0;
+      for (let i = 0; i < total; i++) sum += perCarFrac[i];
+      onProgress(sum / Math.max(1, total), doneCount, total, label);
+    };
+
+    emit('Preparing garage...');
+
+    await Promise.all(
+      cars.map(async (carSpec, idx) => {
+        if (this.readyCars.has(carSpec.id)) {
+          perCarFrac[idx] = 1;
+          doneCount += 1;
+          return;
+        }
+        try {
+          const gltf = await this._loadGltfWithRetry(carSpec.modelUrl, (evt) => {
+            if (evt.total > 0) {
+              perCarFrac[idx] = Math.min(0.96, evt.loaded / evt.total);
+              emit(`Loading ${carSpec.name} (${doneCount}/${total})...`);
+            }
+          });
+          this.carCache.set(carSpec.id, gltf.scene);
+          const hex = (colorMap && colorMap.get(carSpec.id)) || carSpec.defaultColor;
+          this._prepareCarRig(gltf.scene, carSpec, hex);
+        } catch (err) {
+          console.error(`[LobbyScene] Failed to preload ${carSpec.name}:`, err);
+        } finally {
+          perCarFrac[idx] = 1;
+          doneCount += 1;
+          emit(`Loading vehicles (${doneCount}/${total})...`);
+        }
+      })
+    );
+
+    emit('Entering garage...');
+    const visStates = [];
+    for (const rig of this.readyCars.values()) {
+      visStates.push([rig, rig.visible]);
+      rig.visible = true;
+    }
+    try {
+      this.renderer.compile(this.scene, this.camera);
+    } catch {}
+    for (const [rig, wasVis] of visStates) {
+      rig.visible = wasVis;
+    }
+    emit('Ready');
+  }
+
+  async showCar(carSpec, hexColor, onProgress) {
+    const color = hexColor || carSpec.defaultColor;
+    const colorLow = color.toLowerCase();
+    this.currentCarSpec = carSpec;
+    this.currentColor = color;
+
+    let rig = this.readyCars.get(carSpec.id);
+    if (!rig) {
+      // Fallback only if a car failed during initial preload
+      let template = this.carCache.get(carSpec.id);
+      if (!template) {
+        if (onProgress) onProgress(true, `Loading ${carSpec.name}...`);
+        const gltf = await this._loadGltfWithRetry(carSpec.modelUrl);
+        template = gltf.scene;
+        this.carCache.set(carSpec.id, template);
+        if (onProgress) onProgress(false, '');
+      }
+      rig = this._prepareCarRig(template, carSpec, color);
+    } else if (this.readyColors.get(carSpec.id) !== colorLow) {
+      applyCarPaintColor(rig, carSpec, color);
+      this.readyColors.set(carSpec.id, colorLow);
+    }
+
+    if (this.currentCarObj && this.currentCarObj !== rig) {
+      this.currentCarObj.visible = false;
+    }
+    rig.visible = true;
+    this.currentCarObj = rig;
+
     // Dramatic static front-3/4 angle right on load (only gentle slow sway if untouched!)
     this.targetOrbitYaw = Math.PI - 0.58;
     this.orbitYaw = Math.PI - 0.58;
@@ -472,6 +572,7 @@ export class LobbyScene {
     this.currentColor = hexColor;
     if (this.currentCarObj && this.currentCarSpec) {
       applyCarPaintColor(this.currentCarObj, this.currentCarSpec, hexColor);
+      this.readyColors.set(this.currentCarSpec.id, String(hexColor).toLowerCase());
     }
   }
 

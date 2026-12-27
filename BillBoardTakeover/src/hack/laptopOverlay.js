@@ -1,6 +1,6 @@
 import { VirtualFS } from './virtualFs.js';
 import { VncWindow } from './vncWindow.js';
-import { CLIENT_IP, GATEWAY_IP, TARGET_IP, TARGET_SSID, VNC_PORT } from './hackState.js';
+import { CLIENT_IP, GATEWAY_IP, TARGET_IP, TARGET_SSID, VNC_PASS, VNC_PORT } from './hackState.js';
 import {
   ICONS,
   KALI_WALLPAPERS,
@@ -337,6 +337,15 @@ export class LaptopOverlay {
                   <div class="set-shell" id="settings-body"></div>
                   <div class="kali-win-resize" data-resize="settings-win"></div>
                 </div>
+
+                <!-- 7. Authentic Linux TigerVNC Pop-up Dialog (Connection Details / VNC Authentication / Error) -->
+                <div class="tigervnc-dialog hidden" id="vnc-dialog" style="z-index:60;">
+                  <div class="tvnc-bar" id="vnc-dialog-drag">
+                    <div class="tvnc-title"><span class="kw-ico">${ICONS.vnc}</span><span id="vnc-dialog-title">VNC Viewer: Connection Details</span></div>
+                    <button class="tvnc-close" id="vnc-dialog-close" title="Close">×</button>
+                  </div>
+                  <div class="tvnc-body" id="vnc-dialog-body"></div>
+                </div>
               </div>
             </div>
     `;
@@ -362,8 +371,14 @@ export class LaptopOverlay {
     this.browserWin = this.el.querySelector('#browser-win');
     this.vncWin = this.el.querySelector('#vnc-win');
     this.settingsWin = this.el.querySelector('#settings-win');
+    this.vncDialog = this.el.querySelector('#vnc-dialog');
+    this.vncDialogTitle = this.el.querySelector('#vnc-dialog-title');
+    this.vncDialogBody = this.el.querySelector('#vnc-dialog-body');
+    this.vncOpts = { fullScreen: false, viewOnly: false, compression: 'Auto' };
+    this.vncLastTarget = '';
     this.vnc.el = this.vncWin;
 
+    this._bindVncDialogChrome();
     this._bindChrome();
   }
 
@@ -792,15 +807,16 @@ export class LaptopOverlay {
     } else if (app === 'browser') {
       this.openBrowser(this.browserUrl);
     } else if (app === 'vnc') {
-      const titleEl = this.el.querySelector('#vnc-win-title');
       if (this.state.vncConnected) {
-        if (titleEl) titleEl.textContent = 'TigerVNC — NovaStar-TB40-Display (1920x1080)';
+        const titleEl = this.el.querySelector('#vnc-win-title');
+        if (titleEl) {
+          titleEl.textContent = `TigerVNC — NovaStar-TB40-Display (1920x1080)${this.vncOpts.viewOnly ? ' [ViewOnly]' : ''}`;
+        }
         this.vnc.renderContent();
+        this._showWin(this.vncWin);
       } else {
-        if (titleEl) titleEl.textContent = 'TigerVNC Viewer';
-        this._renderVncEmpty();
+        this.openVncConnectDialog();
       }
-      this._showWin(this.vncWin);
     } else if (app === 'settings') {
       this._renderSettings();
       this._showWin(this.settingsWin);
@@ -871,15 +887,334 @@ export class LaptopOverlay {
     `;
   }
 
-  openVncWindow() {
+  _bindVncDialogChrome() {
+    if (!this.vncDialog) return;
+    const closeBtn = this.el.querySelector('#vnc-dialog-close');
+    const dragBar = this.el.querySelector('#vnc-dialog-drag');
+    closeBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this._closeVncDialog();
+    });
+
+    let drag = null;
+    dragBar?.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      const rect = this.vncDialog.getBoundingClientRect();
+      const wsRect = this.workspaceEl.getBoundingClientRect();
+      this.vncDialog.style.transform = 'none';
+      this.vncDialog.style.left = `${rect.left - wsRect.left}px`;
+      this.vncDialog.style.top = `${rect.top - wsRect.top}px`;
+      drag = {
+        startX: e.clientX,
+        startY: e.clientY,
+        origL: rect.left - wsRect.left,
+        origT: rect.top - wsRect.top,
+      };
+      this.zTop += 1;
+      this.vncDialog.style.zIndex = String(this.zTop + 20);
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const maxL = Math.max(0, this.workspaceEl.clientWidth - this.vncDialog.offsetWidth);
+      const maxT = Math.max(0, this.workspaceEl.clientHeight - this.vncDialog.offsetHeight);
+      const nl = Math.max(0, Math.min(maxL, drag.origL + (e.clientX - drag.startX)));
+      const nt = Math.max(0, Math.min(maxT, drag.origT + (e.clientY - drag.startY)));
+      this.vncDialog.style.left = `${nl}px`;
+      this.vncDialog.style.top = `${nt}px`;
+    });
+    window.addEventListener('pointerup', () => {
+      drag = null;
+    });
+  }
+
+  _centerVncDialog() {
+    if (!this.vncDialog) return;
+    this.vncDialog.style.left = '50%';
+    this.vncDialog.style.top = '44%';
+    this.vncDialog.style.transform = 'translate(-50%, -50%)';
+    this.zTop += 1;
+    this.vncDialog.style.zIndex = String(this.zTop + 20);
+    this.vncDialog.classList.remove('hidden');
+  }
+
+  _closeVncDialog() {
+    this.vncDialog?.classList.add('hidden');
+    if (this.termWin && this.termWin.dataset.closed !== '1' && !this.termWin.classList.contains('hidden')) {
+      this._focusActiveInput();
+    }
+  }
+
+  _parseVncTarget(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    // Double-colon syntax: host::port (TigerVNC explicit TCP port)
+    const dbl = s.match(/^([a-zA-Z0-9.-]+)::(\d+)$/);
+    if (dbl) {
+      return { host: dbl[1], port: Number(dbl[2]), raw: s };
+    }
+    // Single-colon syntax: host:display (0..59 -> 5900+display) OR host:port (>=60)
+    const sng = s.match(/^([a-zA-Z0-9.-]+):(\d+)$/);
+    if (sng) {
+      const n = Number(sng[2]);
+      const port = n < 60 ? 5900 + n : n;
+      return { host: sng[1], port, raw: s };
+    }
+    // Host only -> default display :0 (port 5900)
+    if (/^[a-zA-Z0-9.-]+$/.test(s)) {
+      return { host: s, port: 5900, raw: s };
+    }
+    return null;
+  }
+
+  _checkVncHandshake(target) {
+    if (!target) {
+      return { ok: false, error: 'Unable to parse VNC server address. Use host:display or host::port.' };
+    }
+    if (!this.state.wifiConnected) {
+      return { ok: false, error: `Unable to connect to socket: Network is unreachable (101)\nTarget: ${target.host}:${target.port}` };
+    }
+    if (!this.state.isTargetNetwork()) {
+      return { ok: false, error: `Unable to connect to socket: No route to host (113)\nTarget: ${target.host}:${target.port}` };
+    }
+    if (target.host === GATEWAY_IP || target.host !== TARGET_IP || target.port !== VNC_PORT) {
+      return { ok: false, error: `Unable to connect to socket: Connection refused (111)\nTarget: ${target.host}:${target.port}` };
+    }
+    return { ok: true };
+  }
+
+  openVncConnectDialog(opts = null, statusNote = '') {
+    if (opts) this.vncOpts = { ...this.vncOpts, ...opts };
+    if (!this.vncDialog || !this.vncDialogBody) return;
+    this.vncDialog.classList.remove('tvnc-auth-size', 'tvnc-err-size');
+    this.vncDialogTitle.textContent = 'VNC Viewer: Connection Details';
+
+    this.vncDialogBody.innerHTML = `
+      <div class="tvnc-form">
+        <div class="tvnc-row">
+          <label for="tvnc-server-inp">VNC server:</label>
+          <input id="tvnc-server-inp" type="text" value="${this._escape(this.vncLastTarget)}" spellcheck="false" autocomplete="off" />
+        </div>
+        ${statusNote ? `<div class="tvnc-note">${this._escape(statusNote)}</div>` : ''}
+        <div class="tvnc-actions">
+          <div class="tvnc-actions-left">
+            <button type="button" class="tvnc-btn" data-tvnc="options">Options...</button>
+            <button type="button" class="tvnc-btn" data-tvnc="load">Load...</button>
+            <button type="button" class="tvnc-btn" data-tvnc="save">Save As...</button>
+          </div>
+          <div class="tvnc-actions-right">
+            <button type="button" class="tvnc-btn" data-tvnc="cancel">Cancel</button>
+            <button type="button" class="tvnc-btn primary" data-tvnc="connect">Connect</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    this._centerVncDialog();
+    const inp = this.vncDialogBody.querySelector('#tvnc-server-inp');
+    setTimeout(() => {
+      inp?.focus();
+      inp?.select();
+    }, 20);
+
+    const doConnect = () => {
+      const val = (inp?.value || '').trim();
+      this.vncLastTarget = val;
+      if (!val) {
+        this.openVncConnectDialog(null, 'Please enter a VNC server address.');
+        return;
+      }
+      const target = this._parseVncTarget(val);
+      const res = this._checkVncHandshake(target);
+      if (!res.ok) {
+        this.openVncErrorDialog('TigerVNC Viewer — Connection Error', res.error, () => {
+          this.openVncConnectDialog();
+        });
+        return;
+      }
+      this.openVncAuthDialog({ host: target.host, port: target.port });
+    };
+
+    inp?.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        doConnect();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        this._closeVncDialog();
+      }
+    });
+    this.vncDialogBody.querySelector('[data-tvnc="connect"]')?.addEventListener('click', doConnect);
+    this.vncDialogBody.querySelector('[data-tvnc="cancel"]')?.addEventListener('click', () => this._closeVncDialog());
+    this.vncDialogBody.querySelector('[data-tvnc="options"]')?.addEventListener('click', () => {
+      this.vncLastTarget = (inp?.value || '').trim();
+      this._renderVncOptionsDialog();
+    });
+    this.vncDialogBody.querySelector('[data-tvnc="load"]')?.addEventListener('click', () => {
+      this.vncLastTarget = (inp?.value || '').trim();
+      this.openVncConnectDialog(null, 'No saved .tigervnc connection profiles found in ~/.vnc/.');
+    });
+    this.vncDialogBody.querySelector('[data-tvnc="save"]')?.addEventListener('click', () => {
+      this.vncLastTarget = (inp?.value || '').trim();
+      this.openVncConnectDialog(null, this.vncLastTarget ? 'Saved profile to ~/.vnc/default.tigervnc.' : 'Enter a VNC server address before saving.');
+    });
+  }
+
+  _renderVncOptionsDialog() {
+    this.vncDialog.classList.remove('tvnc-auth-size', 'tvnc-err-size');
+    this.vncDialogTitle.textContent = 'TigerVNC Options';
+    this.vncDialogBody.innerHTML = `
+      <div class="tvnc-form">
+        <label class="tvnc-check">
+          <input type="checkbox" id="tvnc-opt-viewonly" ${this.vncOpts.viewOnly ? 'checked' : ''} />
+          <span>View only (ignore mouse and keyboard)</span>
+        </label>
+        <label class="tvnc-check">
+          <input type="checkbox" id="tvnc-opt-full" ${this.vncOpts.fullScreen ? 'checked' : ''} />
+          <span>Full screen mode</span>
+        </label>
+        <div class="tvnc-row">
+          <label for="tvnc-opt-comp">Encoding:</label>
+          <select id="tvnc-opt-comp" class="tvnc-select">
+            <option value="Auto" ${this.vncOpts.compression === 'Auto' ? 'selected' : ''}>Auto select (Tight)</option>
+            <option value="Tight" ${this.vncOpts.compression === 'Tight' ? 'selected' : ''}>Tight</option>
+            <option value="ZRLE" ${this.vncOpts.compression === 'ZRLE' ? 'selected' : ''}>ZRLE</option>
+            <option value="Raw" ${this.vncOpts.compression === 'Raw' ? 'selected' : ''}>Raw</option>
+          </select>
+        </div>
+        <div class="tvnc-actions">
+          <div></div>
+          <div class="tvnc-actions-right">
+            <button type="button" class="tvnc-btn" data-tvnc="opt-cancel">Cancel</button>
+            <button type="button" class="tvnc-btn primary" data-tvnc="opt-ok">OK</button>
+          </div>
+        </div>
+      </div>
+    `;
+    this.vncDialogBody.querySelector('[data-tvnc="opt-cancel"]')?.addEventListener('click', () => this.openVncConnectDialog());
+    this.vncDialogBody.querySelector('[data-tvnc="opt-ok"]')?.addEventListener('click', () => {
+      this.vncOpts.viewOnly = Boolean(this.vncDialogBody.querySelector('#tvnc-opt-viewonly')?.checked);
+      this.vncOpts.fullScreen = Boolean(this.vncDialogBody.querySelector('#tvnc-opt-full')?.checked);
+      this.vncOpts.compression = this.vncDialogBody.querySelector('#tvnc-opt-comp')?.value || 'Auto';
+      this.openVncConnectDialog();
+    });
+  }
+
+  openVncAuthDialog({ host = TARGET_IP, port = VNC_PORT, fullScreen = null, viewOnly = null } = {}) {
+    if (fullScreen !== null) this.vncOpts.fullScreen = Boolean(fullScreen);
+    if (viewOnly !== null) this.vncOpts.viewOnly = Boolean(viewOnly);
+    if (!this.vncDialog || !this.vncDialogBody) return;
+    this.vncDialog.classList.remove('tvnc-err-size');
+    this.vncDialog.classList.add('tvnc-auth-size');
+    this.vncDialogTitle.textContent = 'VNC Authentication';
+
+    this.vncDialogBody.innerHTML = `
+      <div class="tvnc-form">
+        <div class="tvnc-auth-info">
+          <div class="tvnc-auth-ico">🔐</div>
+          <div>
+            <div class="tvnc-auth-host">${this._escape(host)}:${port}</div>
+            <div class="tvnc-auth-sub">RFB 003.008 &bull; Security type: VncAuth (2)</div>
+          </div>
+        </div>
+        <div class="tvnc-row">
+          <label for="tvnc-pw-inp">Password:</label>
+          <input id="tvnc-pw-inp" type="password" autocomplete="off" />
+        </div>
+        <div class="tvnc-actions">
+          <div></div>
+          <div class="tvnc-actions-right">
+            <button type="button" class="tvnc-btn" data-tvnc="auth-cancel">Cancel</button>
+            <button type="button" class="tvnc-btn primary" data-tvnc="auth-ok">OK</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    this._centerVncDialog();
+    const pwInp = this.vncDialogBody.querySelector('#tvnc-pw-inp');
+    setTimeout(() => pwInp?.focus(), 20);
+
+    const submitPw = () => {
+      const pw = pwInp?.value || '';
+      if (pw === VNC_PASS) {
+        this._closeVncDialog();
+        this.openVncWindow(this.vncOpts);
+      } else {
+        this.openVncErrorDialog(
+          'TigerVNC Viewer — Authentication',
+          'Authentication failed: invalid display password.',
+          () => this.openVncAuthDialog({ host, port })
+        );
+      }
+    };
+
+    pwInp?.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitPw();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        this._closeVncDialog();
+      }
+    });
+    this.vncDialogBody.querySelector('[data-tvnc="auth-ok"]')?.addEventListener('click', submitPw);
+    this.vncDialogBody.querySelector('[data-tvnc="auth-cancel"]')?.addEventListener('click', () => this._closeVncDialog());
+  }
+
+  openVncErrorDialog(title, message, onDismiss = null) {
+    if (!this.vncDialog || !this.vncDialogBody) return;
+    this.vncDialog.classList.remove('tvnc-auth-size');
+    this.vncDialog.classList.add('tvnc-err-size');
+    this.vncDialogTitle.textContent = title || 'TigerVNC Viewer';
+
+    this.vncDialogBody.innerHTML = `
+      <div class="tvnc-form">
+        <div class="tvnc-auth-info">
+          <div class="tvnc-auth-ico err">⚠</div>
+          <div class="tvnc-err-msg">${this._escape(message).replace(/\n/g, '<br/>')}</div>
+        </div>
+        <div class="tvnc-actions">
+          <div></div>
+          <div class="tvnc-actions-right">
+            <button type="button" class="tvnc-btn primary" data-tvnc="err-ok">OK</button>
+          </div>
+        </div>
+      </div>
+    `;
+    this._centerVncDialog();
+    const okBtn = this.vncDialogBody.querySelector('[data-tvnc="err-ok"]');
+    setTimeout(() => okBtn?.focus(), 20);
+    const done = () => {
+      if (typeof onDismiss === 'function') onDismiss();
+      else this._closeVncDialog();
+    };
+    okBtn?.addEventListener('click', done);
+    okBtn?.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter' || e.key === 'Escape') {
+        e.preventDefault();
+        done();
+      }
+    });
+  }
+
+  openVncWindow(opts = {}) {
+    if (opts) this.vncOpts = { ...this.vncOpts, ...opts };
     this.state.vncConnected = true;
     const titleEl = this.el.querySelector('#vnc-win-title');
-    if (titleEl) titleEl.textContent = 'TigerVNC — NovaStar-TB40-Display (1920x1080)';
+    if (titleEl) {
+      titleEl.textContent = `TigerVNC — NovaStar-TB40-Display (1920x1080)${this.vncOpts.viewOnly ? ' [ViewOnly]' : ''}`;
+    }
     this._syncTopBar();
     this.vnc.browserOpen = false;
     this.vnc.loadedState = 'home';
     this.vnc.renderContent();
     this._showWin(this.vncWin);
+    if (this.vncOpts.fullScreen && !this.vncWin.classList.contains('maximized')) {
+      this._toggleMaximize(this.vncWin);
+    }
   }
 
   _syncTopBar() {
@@ -1062,6 +1397,11 @@ export class LaptopOverlay {
   setOpen(open) {
     this.open = Boolean(open);
     this.el.classList.toggle('hidden', !this.open);
+    if (!this.open) {
+      const ae = document.activeElement;
+      if (ae && ae !== document.body && typeof ae.blur === 'function') ae.blur();
+      try { window.focus(); } catch {}
+    }
     this.onOpenChange(this.open);
     if (this.open) {
       this._closePopovers();
@@ -1744,7 +2084,9 @@ export class LaptopOverlay {
           tab.promptMode = { label, secret, onAnswer };
           this._renderTerminal();
         },
-        openVnc: () => this.openVncWindow(),
+        openVnc: (opts) => this.openVncWindow(opts),
+        openVncDialog: (opts) => this.openVncConnectDialog(opts),
+        openVncAuth: (opts) => this.openVncAuthDialog(opts),
         openFiles: (dir) => this.openFiles(dir),
         openEditor: (fp) => this.openEditor(fp),
         openBrowser: (url) => this.openBrowser(url),

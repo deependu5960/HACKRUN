@@ -1,0 +1,304 @@
+/* ====================================================================== */
+/* HACKRUN Police Chase HUD, Arrest Ring & End-State Overlays             */
+/* ====================================================================== */
+
+#chase-heat-bar.hidden,
+#chase-arrest-ring.hidden,
+#chase-outcome-overlay.hidden {
+  display: none !important;
+}
+
+/* Ultra-lightweight edge glow (NO expensive animated inset box-shadow!) */
+#chase-edge-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(239, 35, 45, 0.55) 100%);
+}
+
+#chase-edge-flash.active {
+  animation: chase-strobe-edge 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes chase-strobe-edge {
+  0% { opacity: 0.25; }
+  100% { opacity: 0.55; }
+}
+
+/* Top-Center Pursuit Heat Bar (NO backdrop-filter blur over WebGL canvas!) */
+#chase-heat-bar {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%) translateZ(0);
+  will-change: transform, opacity;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 18px;
+  border-radius: 14px;
+  background: rgba(10, 12, 20, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.ch-strobe {
+  width: 10px;
+  height: 30px;
+  border-radius: 99px;
+  animation: ch-blink 0.36s steps(2, end) infinite;
+}
+
+.ch-strobe.red {
+  background: #ff2233;
+  box-shadow: 0 0 16px #ff2233;
+}
+
+.ch-strobe.blue {
+  background: #1a8cff;
+  box-shadow: 0 0 16px #1a8cff;
+  animation-delay: 0.18s;
+}
+
+@keyframes ch-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.22; }
+}
+
+.ch-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.ch-title {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #ffffff;
+}
+
+.ch-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #cbd5e1;
+}
+
+#ch-wave { color: #facc15; }
+#ch-timer { color: #38bdf8; font-variant-numeric: tabular-nums; }
+.ch-dot { opacity: 0.45; }
+
+/* Circular Arrest Progress Ring when Boxed In */
+#chase-arrest-ring {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 168px;
+  height: 168px;
+  z-index: 26;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ar-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ar-track {
+  fill: rgba(8, 10, 18, 0.72);
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 9;
+}
+
+.ar-fill {
+  fill: none;
+  stroke: #ff2a3c;
+  stroke-width: 9;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 10px rgba(255, 42, 60, 0.85));
+  transition: stroke-dashoffset 0.05s linear;
+}
+
+.ar-label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+}
+
+.ar-label b {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+  text-shadow: 0 0 14px rgba(255, 42, 60, 0.9);
+}
+
+.ar-label span {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fde047;
+}
+
+/* End-State Overlays (WRECKED / ARRESTED / ESCAPED) */
+#chase-outcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 6, 12, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: oc-fade 0.25s ease-out;
+}
+
+@keyframes oc-fade {
+  from { opacity: 0; transform: scale(1.03); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.oc-card {
+  width: min(460px, 92vw);
+  padding: 28px 30px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(16, 20, 32, 0.92), rgba(7, 9, 16, 0.95));
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+  text-align: center;
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+#chase-outcome-overlay.wrecked .oc-card {
+  border-color: rgba(255, 90, 20, 0.72);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85), 0 0 46px rgba(255, 68, 0, 0.35);
+}
+
+#chase-outcome-overlay.arrested .oc-card {
+  border-color: rgba(56, 189, 248, 0.7);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85), 0 0 46px rgba(239, 35, 45, 0.35);
+}
+
+#chase-outcome-overlay.win .oc-card {
+  border-color: rgba(74, 222, 128, 0.72);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85), 0 0 50px rgba(34, 197, 94, 0.32);
+}
+
+.oc-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  margin-bottom: 10px;
+}
+
+.oc-title {
+  margin: 0 0 6px;
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+#chase-outcome-overlay.wrecked .oc-title { color: #ff6b2b; }
+#chase-outcome-overlay.arrested .oc-title { color: #60a5fa; }
+#chase-outcome-overlay.win .oc-title { color: #4ade80; }
+
+.oc-sub {
+  margin: 0 0 20px;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.oc-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.oc-stats div {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.oc-stats small {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+}
+
+.oc-stats b {
+  font-size: 16px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.oc-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.oc-btn {
+  padding: 11px 22px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  text-decoration: none;
+  border: none;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.oc-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+.oc-btn.primary {
+  background: linear-gradient(135deg, #ef232d, #b91c1c);
+  color: #fff;
+}
+
+#chase-outcome-overlay.win .oc-btn.primary {
+  background: linear-gradient(135deg, #16a34a, #059669);
+}
+
+.oc-btn.secondary {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f1f5f9;
+}

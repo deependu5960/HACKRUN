@@ -174,7 +174,6 @@ export class MinimapController {
     octx.stroke();
 
     this.satCanvas = out;
-    console.log('[Minimap] Baked 1024x1024 real 3D satellite map.');
   }
 
   _worldToMapPx(x, z, mapSize) {
@@ -267,13 +266,37 @@ export class MinimapController {
     }
   }
 
-  update(carPos, heading, route = null) {
+  _drawPolicePins(ctx, policeList, mapSize, offsetX = 0, offsetY = 0, scale = 1, radius = 5.5) {
+    if (!policeList || policeList.length === 0) return;
+    const t = performance.now() * 0.014;
+    for (const u of policeList) {
+      const p = this._worldToMapPx(u.x, u.z, mapSize);
+      const sx = (p.mx - offsetX) * scale;
+      const sy = (p.mz - offsetY) * scale;
+      const red = Math.sin(t + u.phase) > 0;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(sx, sy, radius * 1.55, 0, Math.PI * 2);
+      ctx.fillStyle = red ? 'rgba(255, 34, 51, 0.35)' : 'rgba(26, 140, 255, 0.35)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = red ? '#ff2233' : '#1a8cff';
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  update(carPos, heading, route = null, policeMarkers = null) {
     const src = this.satCanvas || this.collision.mapCanvas;
     if (!src) return;
 
-    // Throttle 2D canvas blits to ~12 Hz (silky smooth radar, cuts CPU lag drastically!)
+    // Throttle 2D canvas blits to ~9 Hz (smooth radar, cuts clipped canvas copy overhead!)
     const now = performance.now();
-    if (!this.expanded && now - this.lastDrawTime < 80) return;
+    if (!this.expanded && now - this.lastDrawTime < 110) return;
     this.lastDrawTime = now;
 
     const w = this.miniCanvas.width;
@@ -302,6 +325,7 @@ export class MinimapController {
     // Draw live glowing GPS route straight to Billboard on the circular radar!
     this._drawRouteLine(ctx, route, mapSize, mx, mz, 1, 5.2 / zoom);
     this._drawGaragePins(ctx, mapSize, mx, mz, 1, false);
+    this._drawPolicePins(ctx, policeMarkers, mapSize, mx, mz, 1, 5.2 / zoom);
     ctx.restore();
 
     this._drawPlayerArrow(ctx, w / 2, h / 2, 0, 9);
@@ -319,6 +343,7 @@ export class MinimapController {
       const mapScale = fw / mapSize;
       this._drawRouteLine(fctx, route, mapSize, 0, 0, mapScale, 5.0);
       this._drawGaragePins(fctx, mapSize, 0, 0, mapScale, true);
+      this._drawPolicePins(fctx, policeMarkers, mapSize, 0, 0, mapScale, 6.2);
 
       const pp = this._worldToMapPx(carPos.x, carPos.z, fw);
       const pulse = 1 + 0.25 * Math.sin(performance.now() * 0.008);

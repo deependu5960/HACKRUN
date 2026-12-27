@@ -250,13 +250,25 @@ export class CarController {
     // Rig ALL 4 wheels (FL/FR/RL/RR) to TURN left/right AND SPIN smoothly on every car!
     this._setupUniversalWheels(bodyRig, model, carSpec);
 
-    // Clean glare-free windows & subtle night taillight tint
+    // Clean glare-free windows, kill costly physical transmission double-render, & subtle night taillight tint
     model.traverse((o) => {
       if (!o.isMesh || !o.material) return;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       mats.forEach((m) => {
         if (!m) return;
         const nm = m.name || '';
+        // CRITICAL FPS FIX: `transmission > 0` forces Three.js to re-render the ENTIRE 49-tile
+        // city a second time every frame into a full-screen HalfFloat transmission target!
+        if (m.transmission && m.transmission > 0) {
+          m.transmission = 0;
+          if ('thickness' in m) m.thickness = 0;
+          m.transparent = true;
+          m.opacity = /red|tail|light|head|lens|blinker|daylight|reflector/i.test(nm) ? 0.62 : 0.42;
+          m.depthWrite = false;
+          m.roughness = 0.08;
+          m.metalness = 0.15;
+          m.needsUpdate = true;
+        }
         if (/glass|window/i.test(nm) && !/red|tail|light|head|lens|led/i.test(nm)) {
           m.envMapIntensity = 0.08;
         }
@@ -905,7 +917,7 @@ export class CarController {
     if (this.wheelSteerPivots.FL) this.wheelSteerPivots.FL.rotation.y = visualSteer;
     if (this.wheelSteerPivots.FR) this.wheelSteerPivots.FR.rotation.y = visualSteer;
 
-    // Wheel spin disabled on universal supercars (per user request: zero tyre revolving/clipping!)
+    // Wheel spin (only updates transforms when enabled on this car model)
     if (this.wheelSpinEnabled) {
       this.wheelSpinAngle += (this.speed / Math.max(0.15, this.wheelRadius)) * step;
       for (const k of ['FL', 'FR', 'RL', 'RR']) {
@@ -915,13 +927,6 @@ export class CarController {
           } else {
             this.wheelSpinPivots[k].rotation.x = -this.wheelSpinAngle;
           }
-        }
-      }
-    } else {
-      for (const k of ['FL', 'FR', 'RL', 'RR']) {
-        if (this.wheelSpinPivots[k]) {
-          this.wheelSpinPivots[k].rotation.x = 0;
-          this.wheelSpinPivots[k].rotation.z = 0;
         }
       }
     }

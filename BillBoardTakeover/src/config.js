@@ -29,7 +29,7 @@ export const QUALITY_PRESETS = {
   },
   high: {
     label: 'High',
-    fpsCap: 30, // smooth consistent 30 FPS without overheating weak laptops!
+    fpsCap: 60, // silky smooth 60 FPS driving (no artificial 30 FPS sluggish cap!)
     pixelRatio: 1, // crisp native fill-rate (cuts GPU load ~2.25x on HiDPI laptops!)
     propHideRadius: 290,
     tileHideRadius: 720,

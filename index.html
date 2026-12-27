@@ -13,6 +13,20 @@
     <!-- Dedicated 3D Showroom Lobby Canvas -->
     <canvas id="lobby-canvas"></canvas>
 
+    <!-- Initial Garage Fleet Loading Screen (preloads ALL 6 cars for 0ms instant switching!) -->
+    <div id="lobby-loading">
+      <img class="ll-bg" src="./textures/hackrun_banner.jpg" alt="" />
+      <div class="ll-scrim"></div>
+      <div class="ll-content">
+        <div class="ll-title">LOADING GARAGE FLEET</div>
+        <div class="ll-sub" id="ll-status">Preparing showroom...</div>
+        <div class="ll-bar">
+          <div class="ll-fill" id="ll-fill"></div>
+        </div>
+        <div class="ll-pct" id="ll-pct">0%</div>
+      </div>
+    </div>
+
     <!-- Main 3D Lobby Overlay -->
     <div id="lobby-ui">
       <!-- Top Bar -->

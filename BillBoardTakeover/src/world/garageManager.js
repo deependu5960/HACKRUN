@@ -43,6 +43,7 @@ export class GarageManager {
     this.rgbStrips = [];     // subtle gaming RGB wall/ceiling accent strips
     this.estates = [];       // { spot, ctrl }
     this.animTime = 0;
+    this.lockoutGates = false; // slams outer gates shut when player escapes police!
     this._tmpColor = new THREE.Color();
   }
 
@@ -67,8 +68,6 @@ export class GarageManager {
 
       this.clearedTiles.push(normalized);
     });
-
-    console.log(`[GarageManager] Cleared ${this.clearedTiles.length} opposite blocks:`, this.clearedTiles);
   }
 
   /**
@@ -465,9 +464,26 @@ export class GarageManager {
 
       this.group.add(container);
       this.garageBoxes.push(new THREE.Box3().setFromObject(lobby));
-    }
 
-    console.log(`[GarageManager] Ready: ${GARAGE_SPOTS.length} Spacious Gaming Lobby Estates (${this.fans.length} spinning RGB PC fans).`);
+      // Freeze static estate/garage meshes (keep only spinning rotors & sliding gate leaves dynamic!)
+      const dynamicSet = new Set([ctrl.gateLeafL, ctrl.gateLeafR, ...this.fans.map((f) => f.rotor)]);
+      container.traverse((o) => {
+        if (!o.isMesh || dynamicSet.has(o)) return;
+        let p = o.parent;
+        let insideDynamic = false;
+        while (p && p !== container) {
+          if (dynamicSet.has(p)) {
+            insideDynamic = true;
+            break;
+          }
+          p = p.parent;
+        }
+        if (!insideDynamic) {
+          o.matrixAutoUpdate = false;
+          o.updateMatrix();
+        }
+      });
+    }
   }
 
   /**
@@ -512,9 +528,9 @@ export class GarageManager {
       const lx = dx * cos + dz * sin;
       const lz = -dx * sin + dz * cos;
 
-      const nearGate = Math.abs(lx) < 28 && lz < -66 && lz > -162;
+      const nearGate = !this.lockoutGates && Math.abs(lx) < 28 && lz < -66 && lz > -162;
       const gateTarget = nearGate ? 1 : 0;
-      const gateSpeed = nearGate ? 1.4 : 0.78;
+      const gateSpeed = this.lockoutGates ? 2.6 : nearGate ? 1.4 : 0.78;
       ctrl.gateProgress += THREE.MathUtils.clamp(
         gateTarget - ctrl.gateProgress,
         -dt * gateSpeed,
@@ -555,6 +571,5 @@ export class GarageManager {
         }
       }
     }
-    console.log(`[GarageManager] Registered dense solid estate + road-edge colliders for ${GARAGE_SPOTS.length} compounds.`);
   }
 }

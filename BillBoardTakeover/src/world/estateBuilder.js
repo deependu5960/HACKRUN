@@ -748,20 +748,8 @@ export function buildGrandEstate(container, mats, idSuffix) {
   estate.add(bolCap);
   estate.add(bolTopHat);
 
-  // Real warm PointLights on G1 driveway so curb walls, trees & pavers genuinely glow!
-  if (idSuffix === 'G1') {
-    const lampLightCoords = [
-      [-21.5, 3.3, -38],
-      [21.5, 3.3, -62],
-      [-21.5, 3.3, -86],
-      [21.5, 3.3, -106],
-    ];
-    for (const [lx, ly, lz] of lampLightCoords) {
-      const pl = new THREE.PointLight(0xffcb88, 36, 36, 1.55);
-      pl.position.set(lx, ly, lz);
-      estate.add(pl);
-    }
-  }
+  // Driveway lighting is rendered via emissive bollard bulbs & warm ground decals
+  // (avoids 4 extra dynamic PointLights running on every city pixel!)
 
   // ── 7. INSTANCED MANICURED ESTATE TREES ─────────────────────────────────────
   const treeCoords = [

@@ -438,26 +438,17 @@ export class GarageManager {
       // Ultra-spacious 48m × 42m × 16m clutter-free Pro Gaming Lobby with back-wall Hero Poster & 6 RGB PC fans!
       const lobby = this._buildSpaciousGamingLobby(container, logoTex, estateMats);
 
-      // Photorealistic dealership studio lighting inside G1 (crisp 5600K overhead key + subtle warm gallery fill!)
+      // Dealership studio lighting inside G1 (2 balanced overhead lights -> fast PBR shader!)
       if (spot.id === 'G1') {
-        const keyLight = new THREE.PointLight(0xf8fbff, 185, 100, 1.25);
+        const keyLight = new THREE.PointLight(0xf8fbff, 210, 108, 1.25);
         keyLight.position.set(0, 13.0, -1.5);
         container.add(keyLight);
 
-        const rearFill = new THREE.PointLight(0xfff1de, 120, 82, 1.3);
+        const rearFill = new THREE.PointLight(0xfff1de, 145, 92, 1.3);
         rearFill.position.set(0, 11.8, 12.2);
         container.add(rearFill);
-
-        // Subtle cool-daylight & soft-slate side fills highlighting walnut slats, columns & turbine fans!
-        const leftStudio = new THREE.PointLight(0xdbe8f8, 42, 46, 1.45);
-        leftStudio.position.set(-16.5, 8.2, -1.0);
-        container.add(leftStudio);
-
-        const rightStudio = new THREE.PointLight(0xffe8cc, 42, 46, 1.45);
-        rightStudio.position.set(16.5, 8.2, -1.0);
-        container.add(rightStudio);
       } else {
-        const g2Fill = new THREE.PointLight(0xf0f5ff, 115, 82, 1.3);
+        const g2Fill = new THREE.PointLight(0xf0f5ff, 125, 86, 1.3);
         g2Fill.position.set(0, 12.2, 0);
         container.add(g2Fill);
       }

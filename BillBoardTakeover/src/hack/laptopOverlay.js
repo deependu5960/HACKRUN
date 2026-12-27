@@ -346,9 +346,6 @@ export class LaptopOverlay {
                   </div>
                   <div class="tvnc-body" id="vnc-dialog-body"></div>
                 </div>
-
-                <!-- 8. Xfce Alt+Tab / Alt+Backquote Window Switcher HUD -->
-                <div id="kali-win-switcher" class="hidden" style="z-index:90;"></div>
               </div>
             </div>
     `;
@@ -377,52 +374,13 @@ export class LaptopOverlay {
     this.vncDialog = this.el.querySelector('#vnc-dialog');
     this.vncDialogTitle = this.el.querySelector('#vnc-dialog-title');
     this.vncDialogBody = this.el.querySelector('#vnc-dialog-body');
-    this.switcherEl = this.el.querySelector('#kali-win-switcher');
-    this.switcherIdx = 0;
-    this.switcherOpen = false;
-    this.switcherWins = [];
-    this.switcherTimer = null;
     this.vncOpts = { fullScreen: false, viewOnly: false, compression: 'Auto' };
     this.vncLastTarget = '';
     this.vnc.el = this.vncWin;
 
     this._bindVncDialogChrome();
     this._bindChrome();
-    this._bindGlobalShortcuts();
-  }
-
-  _switchWorkspace(ws) {
-    this.activeWorkspace = Math.max(1, Math.min(4, Number(ws) || 1));
-    this.el.querySelectorAll('.kali-ws-btn').forEach((b) =>
-      b.classList.toggle('active', Number(b.dataset.ws) === this.activeWorkspace)
-    );
-    this._syncWindowVisibility();
-  }
-
-  _closeWindow(win) {
-    if (!win) return;
-    win.classList.add('hidden');
-    win.dataset.closed = '1';
-    win.dataset.minimized = '0';
-    const task = this.el.querySelector('#task-' + win.id);
-    if (task) {
-      task.classList.add('hidden');
-      task.classList.remove('active');
-    }
-    if (this.focusedWinId === win.id) {
-      const next = APP_WINDOWS.map((w) => this.el.querySelector('#' + w.id)).find(
-        (el) => el && el.dataset.closed !== '1' && el.dataset.minimized !== '1' && this.winWorkspace[el.id] === this.activeWorkspace
-      );
-      if (next) this._focusWin(next);
-      else this.focusedWinId = null;
-    }
-  }
-
-  _minimizeWindow(win) {
-    if (!win) return;
-    win.classList.add('hidden');
-    win.dataset.minimized = '1';
-    this.el.querySelector('#task-' + win.id)?.classList.remove('active');
+    this._bindTermCtrlC();
   }
 
   _interruptTerminalTab(tab, inp = null) {
@@ -444,293 +402,18 @@ export class LaptopOverlay {
     this._renderTerminal();
   }
 
-  _closeActiveTab() {
-    if (this.tabs.length <= 1) {
-      this._closeWindow(this.termWin);
-      return;
-    }
-    const cur = this._getActiveTab();
-    if (cur?.onInterrupt) cur.onInterrupt();
-    this.tabs = this.tabs.filter((t) => t.id !== cur.id);
-    this.activeTabId = this.tabs[0]?.id;
-    this._renderTabs();
-    this._renderTerminal();
-  }
-
-  _cycleTerminalTab(dir = 1) {
-    if (this.tabs.length <= 1) return;
-    const idx = this.tabs.findIndex((t) => t.id === this.activeTabId);
-    const nextIdx = (idx + dir + this.tabs.length) % this.tabs.length;
-    this.activeTabId = this.tabs[nextIdx].id;
-    this._renderTabs();
-    this._renderTerminal();
-  }
-
-  _getOpenWindowList() {
-    return APP_WINDOWS.filter((w) => {
-      const el = this.el.querySelector('#' + w.id);
-      return el && el.dataset.closed !== '1';
-    });
-  }
-
-  _cycleOpenWindows(dir = 1) {
-    const openList = this._getOpenWindowList();
-    if (openList.length === 0) return;
-
-    if (!this.switcherOpen) {
-      this.switcherWins = openList;
-      const curIdx = openList.findIndex((w) => w.id === this.focusedWinId);
-      this.switcherIdx = openList.length === 1 ? 0 : ((curIdx < 0 ? 0 : curIdx) + dir + openList.length) % openList.length;
-      this.switcherOpen = true;
-    } else {
-      this.switcherIdx = (this.switcherIdx + dir + this.switcherWins.length) % this.switcherWins.length;
-    }
-
-    this._renderSwitcher();
-    if (this.switcherTimer) clearTimeout(this.switcherTimer);
-    // Auto-commit cleanly even if OS swallows keyup for Alt+Tab!
-    this.switcherTimer = setTimeout(() => this._commitSwitcher(), 1100);
-  }
-
-  _renderSwitcher() {
-    if (!this.switcherEl) return;
-    this.switcherEl.innerHTML = this.switcherWins
-      .map(
-        (w, i) => `
-        <div class="kws-item ${i === this.switcherIdx ? 'active' : ''}" data-sw-idx="${i}">
-          <span class="kws-ico">${ICONS[w.icon] || ''}</span>
-          <span class="kws-name">${this._escape(w.title)}</span>
-        </div>`
-      )
-      .join('');
-    this.switcherEl.querySelectorAll('[data-sw-idx]').forEach((item) => {
-      item.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.switcherIdx = Number(item.dataset.swIdx);
-        this._commitSwitcher();
-      });
-    });
-    this.switcherEl.classList.remove('hidden');
-  }
-
-  _commitSwitcher() {
-    if (this.switcherTimer) {
-      clearTimeout(this.switcherTimer);
-      this.switcherTimer = null;
-    }
-    if (!this.switcherOpen) return;
-    const pick = this.switcherWins[this.switcherIdx];
-    this.switcherOpen = false;
-    this.switcherEl?.classList.add('hidden');
-    if (!pick) return;
-    const win = this.el.querySelector('#' + pick.id);
-    if (!win) return;
-    const ws = this.winWorkspace[pick.id];
-    if (ws && ws !== this.activeWorkspace) this._switchWorkspace(ws);
-    win.dataset.minimized = '0';
-    win.classList.remove('hidden');
-    this._focusWin(win);
-    if (pick.id === 'term-win') this._focusActiveInput();
-  }
-
-  _bindGlobalShortcuts() {
-    window.addEventListener('keyup', (e) => {
-      if (this.switcherOpen && (e.key === 'Alt' || e.code === 'AltLeft' || e.code === 'AltRight')) {
-        this._commitSwitcher();
-      }
-    });
-
-    // Capture phase so Ctrl+C / Ctrl+L / Alt+` / Ctrl+Shift+T / Alt+F10 work even when busy!
+  _bindTermCtrlC() {
+    // Only handles Ctrl+C inside QTerminal (works even while a command is busy & input is hidden!)
     window.addEventListener('keydown', (e) => {
-      if (!this.open) return;
-      // Keep Alt+C as the laptop close toggle handled in main.js
-      if (e.altKey && !e.ctrlKey && e.code === 'KeyC') return;
-
-      const termVisible =
-        this.termWin &&
-        this.termWin.dataset.closed !== '1' &&
-        !this.termWin.classList.contains('hidden');
-      const termFocused = termVisible && this.focusedWinId === 'term-win';
-      const activeTab = termFocused ? this._getActiveTab() : null;
-      const liveInp = termFocused ? this.el.querySelector('#term-live-input') : null;
-      const dlgOpen = this.vncDialog && !this.vncDialog.classList.contains('hidden');
-
-      // Window switcher active navigation
-      if (this.switcherOpen) {
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          e.stopPropagation();
-          if (this.switcherTimer) clearTimeout(this.switcherTimer);
-          this.switcherOpen = false;
-          this.switcherEl?.classList.add('hidden');
-          return;
-        }
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          e.stopPropagation();
-          this._commitSwitcher();
-          return;
-        }
-      }
-
-      // Close TigerVNC dialog on Escape
-      if (e.key === 'Escape' && dlgOpen) {
-        e.preventDefault();
-        e.stopPropagation();
-        this._closeVncDialog();
-        return;
-      }
-
-      // ── Desktop-wide Xfce shortcuts ─────────────────────────────────────
-      // Alt+Tab or Alt+` (Backquote) cycles open Kali windows with Xfce switcher HUD
-      if (e.altKey && !e.ctrlKey && (e.key === 'Tab' || e.code === 'Backquote')) {
-        e.preventDefault();
-        e.stopPropagation();
-        this._cycleOpenWindows(e.shiftKey ? -1 : 1);
-        return;
-      }
-
-      // Alt+F4 closes focused window; Alt+F10 maximizes; Alt+F9 minimizes
-      if (e.altKey && !e.ctrlKey && (e.code === 'F4' || e.code === 'F9' || e.code === 'F10')) {
-        const win = this.focusedWinId ? this.el.querySelector('#' + this.focusedWinId) : null;
-        if (win) {
-          e.preventDefault();
-          e.stopPropagation();
-          if (e.code === 'F4') this._closeWindow(win);
-          else if (e.code === 'F10') this._toggleMaximize(win);
-          else if (e.code === 'F9') this._minimizeWindow(win);
-        }
-        return;
-      }
-
-      // Ctrl+Alt+T (Terminal), Ctrl+Alt+F (Files), Ctrl+Alt+B (Browser), Ctrl+Alt+1..4 (Workspaces)
-      if (e.ctrlKey && e.altKey) {
-        if (e.code === 'KeyT') {
-          e.preventDefault();
-          e.stopPropagation();
-          this._openApp('terminal');
-          return;
-        }
-        if (e.code === 'KeyF') {
-          e.preventDefault();
-          e.stopPropagation();
-          this.openFiles(this.filesPath);
-          return;
-        }
-        if (e.code === 'KeyB') {
-          e.preventDefault();
-          e.stopPropagation();
-          this.openBrowser(this.browserUrl);
-          return;
-        }
-        const wsMatch = e.code.match(/^Digit([1-4])$/);
-        if (wsMatch) {
-          e.preventDefault();
-          e.stopPropagation();
-          this._switchWorkspace(Number(wsMatch[1]));
-          return;
-        }
-      }
-
-      // ── QTerminal global shortcuts (works even while command is busy!) ──
-      if (termFocused && activeTab && !dlgOpen) {
-        // Ctrl+C -> interrupt running command, copy if text selected, else print ^C + fresh prompt!
-        if (e.ctrlKey && !e.shiftKey && !e.altKey && e.code === 'KeyC') {
-          const sel = window.getSelection()?.toString() || '';
-          if (sel && !activeTab.busy && !activeTab.onInterrupt) {
-            if (navigator.clipboard?.writeText) navigator.clipboard.writeText(sel).catch(() => {});
-            return;
-          }
-          e.preventDefault();
-          e.stopPropagation();
-          this._interruptTerminalTab(activeTab, liveInp);
-          return;
-        }
-
-        // Ctrl+Shift+C (copy) / Ctrl+Shift+V (paste)
-        if (e.ctrlKey && e.shiftKey && !e.altKey && e.code === 'KeyC') {
-          const sel = window.getSelection()?.toString() || '';
-          if (sel && navigator.clipboard?.writeText) {
-            e.preventDefault();
-            e.stopPropagation();
-            navigator.clipboard.writeText(sel).catch(() => {});
-          }
-          return;
-        }
-        if (e.ctrlKey && e.shiftKey && !e.altKey && e.code === 'KeyV') {
-          if (liveInp && navigator.clipboard?.readText) {
-            e.preventDefault();
-            e.stopPropagation();
-            navigator.clipboard
-              .readText()
-              .then((txt) => {
-                if (!txt) return;
-                const clean = txt.replace(/\r?\n/g, ' ');
-                const s = liveInp.selectionStart ?? liveInp.value.length;
-                const end = liveInp.selectionEnd ?? liveInp.value.length;
-                liveInp.value = liveInp.value.slice(0, s) + clean + liveInp.value.slice(end);
-                liveInp.setSelectionRange(s + clean.length, s + clean.length);
-              })
-              .catch(() => {});
-          }
-          return;
-        }
-
-        // Ctrl+L -> clear screen even while busy
-        if (e.ctrlKey && !e.shiftKey && !e.altKey && e.code === 'KeyL') {
-          e.preventDefault();
-          e.stopPropagation();
-          activeTab.lines = [];
-          this._renderTerminal();
-          return;
-        }
-
-        // Ctrl+Shift+T (new tab) / Ctrl+Shift+W (close tab)
-        if (e.ctrlKey && e.shiftKey && !e.altKey && e.code === 'KeyT') {
-          e.preventDefault();
-          e.stopPropagation();
-          this._createTab(false);
-          return;
-        }
-        if (e.ctrlKey && e.shiftKey && !e.altKey && e.code === 'KeyW') {
-          e.preventDefault();
-          e.stopPropagation();
-          this._closeActiveTab();
-          return;
-        }
-
-        // Ctrl+Tab / Ctrl+Shift+Tab / Ctrl+PageDown / Ctrl+PageUp -> switch terminal tabs
-        if (e.ctrlKey && !e.altKey && (e.key === 'Tab' || e.code === 'PageDown' || e.code === 'PageUp')) {
-          e.preventDefault();
-          e.stopPropagation();
-          const dir = e.code === 'PageUp' || (e.key === 'Tab' && e.shiftKey) ? -1 : 1;
-          this._cycleTerminalTab(dir);
-          return;
-        }
-
-        // Ctrl+= / Ctrl+- / Ctrl+0 -> zoom font
-        if (e.ctrlKey && !e.altKey && (e.code === 'Equal' || e.code === 'NumpadAdd')) {
-          e.preventDefault();
-          e.stopPropagation();
-          this.termFontSize = Math.min(18, this.termFontSize + 1);
-          this.el.querySelector('#term-body').style.fontSize = `${this.termFontSize}px`;
-          return;
-        }
-        if (e.ctrlKey && !e.altKey && (e.code === 'Minus' || e.code === 'NumpadSubtract')) {
-          e.preventDefault();
-          e.stopPropagation();
-          this.termFontSize = Math.max(10, this.termFontSize - 1);
-          this.el.querySelector('#term-body').style.fontSize = `${this.termFontSize}px`;
-          return;
-        }
-        if (e.ctrlKey && !e.shiftKey && !e.altKey && e.code === 'Digit0') {
-          e.preventDefault();
-          e.stopPropagation();
-          this.termFontSize = 13;
-          this.el.querySelector('#term-body').style.fontSize = `${this.termFontSize}px`;
-          return;
-        }
-      }
+      if (!this.open || !e.ctrlKey || e.shiftKey || e.altKey || e.code !== 'KeyC') return;
+      if (this.focusedWinId !== 'term-win' || !this.termWin || this.termWin.classList.contains('hidden')) return;
+      const tab = this._getActiveTab();
+      if (!tab) return;
+      const sel = window.getSelection()?.toString() || '';
+      if (sel && !tab.busy && !tab.onInterrupt) return;
+      e.preventDefault();
+      e.stopPropagation();
+      this._interruptTerminalTab(tab, this.el.querySelector('#term-live-input'));
     }, true);
   }
 
@@ -1012,6 +695,7 @@ export class LaptopOverlay {
     });
 
     window.addEventListener('pointermove', (e) => {
+      if (!this.open || (!dragState && !resizeState)) return;
       if (dragState) {
         const maxL = Math.max(0, this.workspaceEl.clientWidth - 110);
         const maxT = Math.max(0, this.workspaceEl.clientHeight - 34);
@@ -2333,47 +2017,6 @@ export class LaptopOverlay {
       e.preventDefault();
       tab.lines = [];
       this._renderTerminal();
-      return;
-    }
-
-    // Authentic Zsh/Bash readline shortcuts inside QTerminal
-    if (e.ctrlKey && !e.shiftKey && !e.altKey && e.code === 'KeyD' && !tab.promptMode && !inp.value) {
-      e.preventDefault();
-      this._closeActiveTab();
-      return;
-    }
-    if (e.ctrlKey && !e.shiftKey && !e.altKey && e.code === 'KeyA') {
-      e.preventDefault();
-      inp.setSelectionRange(0, 0);
-      return;
-    }
-    if (e.ctrlKey && !e.shiftKey && !e.altKey && e.code === 'KeyE') {
-      e.preventDefault();
-      const len = inp.value.length;
-      inp.setSelectionRange(len, len);
-      return;
-    }
-    if (e.ctrlKey && !e.shiftKey && !e.altKey && e.code === 'KeyU') {
-      e.preventDefault();
-      const pos = inp.selectionStart ?? inp.value.length;
-      inp.value = inp.value.slice(pos);
-      inp.setSelectionRange(0, 0);
-      return;
-    }
-    if (e.ctrlKey && !e.shiftKey && !e.altKey && e.code === 'KeyK') {
-      e.preventDefault();
-      const pos = inp.selectionStart ?? inp.value.length;
-      inp.value = inp.value.slice(0, pos);
-      inp.setSelectionRange(pos, pos);
-      return;
-    }
-    if (e.ctrlKey && !e.shiftKey && !e.altKey && e.code === 'KeyW') {
-      e.preventDefault();
-      const pos = inp.selectionStart ?? inp.value.length;
-      const left = inp.value.slice(0, pos).replace(/\s+$/, '');
-      const cut = left.lastIndexOf(' ') + 1;
-      inp.value = left.slice(0, cut) + inp.value.slice(pos);
-      inp.setSelectionRange(cut, cut);
       return;
     }
 

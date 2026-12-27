@@ -376,9 +376,9 @@ export class NightLightingManager {
     });
     this._buildNaturalRoadLampPools();
 
-    // Dynamic pool of 6 smooth wide road PointLights (big GPU fragment-shader speed boost!)
-    for (let i = 0; i < 6; i++) {
-      const pl = new THREE.PointLight(0xfff1dc, 48, 72, 1.45);
+    // Lean dynamic pool of 4 wide road PointLights (big GPU fragment-shader speed boost!)
+    for (let i = 0; i < 4; i++) {
+      const pl = new THREE.PointLight(0xfff1dc, 62, 84, 1.42);
       pl.position.set(0, -100, 0);
       this.group.add(pl);
       this.lampLights.push(pl);
@@ -405,14 +405,12 @@ export class NightLightingManager {
     });
     this._buildTreeColourWash();
 
-    // Lean pool of 3 dynamic tree PointLights (ground wash already colours ALL city trees!)
-    for (let i = 0; i < 3; i++) {
-      const col = this.accentColors[i % this.accentColors.length];
-      const tl = new THREE.PointLight(col, 44, 32, 1.5);
-      tl.position.set(0, -100, 0);
-      this.group.add(tl);
-      this.treeLights.push(tl);
-    }
+    // Single dynamic tree PointLight (ground colour washes already illuminate all city trees!)
+    const col = this.accentColors[0];
+    const tl = new THREE.PointLight(col, 48, 36, 1.5);
+    tl.position.set(0, -100, 0);
+    this.group.add(tl);
+    this.treeLights.push(tl);
 
     // 4. Subtle vertical architectural accent strips on a few plaza skyscrapers
     this._buildSkylineAccentStrips();
@@ -632,13 +630,6 @@ export class NightLightingManager {
       sprite.position.copy(led.position);
       sprite.scale.setScalar(d.r * 6.0);
       this.group.add(sprite);
-
-      if (d.x === 0) {
-        const pl = new THREE.PointLight(0xff2035, 2.4, 10, 2.0);
-        pl.position.set(d.x, d.y - 0.15, d.z + (d.z > 0 ? 0.9 : -0.9));
-        this.group.add(pl);
-        this.tvLedLights.push(pl);
-      }
     }
   }
 
@@ -701,7 +692,7 @@ export class NightLightingManager {
         }
       }
 
-      const treeBudget = Math.min(this.treeLights.length, 6);
+      const treeBudget = Math.min(this.treeLights.length, 1);
       if (this.treePositions.length > 0) {
         const topIdx = new Int32Array(treeBudget).fill(-1);
         const topD2 = new Float64Array(treeBudget).fill(Infinity);

@@ -145,9 +145,9 @@ export class ColorGradingPipeline {
     this.composer = new EffectComposer(renderer, rt);
     this.renderPass = new RenderPass(scene, camera);
 
-    // Quarter-res bloom pass cuts GPU fill-rate by ~4x with identical soft glow!
+    // Fifth-res bloom pass keeps identical soft night glow at ~36% lower GPU fill-rate!
     this.bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(Math.max(1, Math.floor(size.x / 4)), Math.max(1, Math.floor(size.y / 4))),
+      new THREE.Vector2(Math.max(1, Math.floor(size.x / 5)), Math.max(1, Math.floor(size.y / 5))),
       0.10,
       0.24,
       1.35
@@ -255,8 +255,8 @@ export class ColorGradingPipeline {
     this.composer.setPixelRatio(pixelRatio);
     this.composer.setSize(width, height);
     this.bloomPass.resolution.set(
-      Math.max(1, Math.floor((width * pixelRatio) / 4)),
-      Math.max(1, Math.floor((height * pixelRatio) / 4))
+      Math.max(1, Math.floor((width * pixelRatio) / 5)),
+      Math.max(1, Math.floor((height * pixelRatio) / 5))
     );
   }
 

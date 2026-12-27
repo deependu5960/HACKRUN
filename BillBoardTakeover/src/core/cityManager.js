@@ -223,8 +223,8 @@ export class CityManager {
           m.needsUpdate = true;
         }
 
-        // Slightly cap anisotropy for weak laptops
-        if (m.map) m.map.anisotropy = 2;
+        // Fast texture sampling on laptop GPUs
+        if (m.map) m.map.anisotropy = 1;
       }
 
       obj.matrixAutoUpdate = false;

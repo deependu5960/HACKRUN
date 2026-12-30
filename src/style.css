@@ -9,22 +9,25 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #1b2028;
+  background: #0b0e15;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: #f3f6fa;
   user-select: none;
 }
 
-
-/* ====================================================================== */
-/* INDIAN OGs 3D LOBBY & CHALLENGE HUB STYLES (matched to user mockup!)   */
-/* ====================================================================== */
 .hidden {
   display: none !important;
 }
 
-.brand-red {
-  color: #ef232d;
+#lobby-bg-img {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 50%;
+  z-index: 1;
+  pointer-events: none;
 }
 
 #lobby-canvas {
@@ -34,7 +37,9 @@ body {
   height: 100%;
   display: block;
   z-index: 2;
+  background: transparent;
   cursor: grab;
+  touch-action: none;
 }
 
 #lobby-canvas:active {
@@ -48,317 +53,179 @@ body {
   pointer-events: none;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 18px 24px 22px;
-  background: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0) 38%, rgba(4, 6, 10, 0.56) 100%);
+  justify-content: flex-end;
+  padding: 0 26px 14px;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(0, 0, 0, 0) 44%, rgba(4, 6, 12, 0.50) 100%),
+    linear-gradient(180deg, rgba(6, 8, 14, 0.25) 0%, rgba(6, 8, 14, 0) 16%, rgba(6, 8, 14, 0) 74%, rgba(6, 8, 14, 0.72) 100%);
 }
 
-/* Top Bar */
-.lb-topbar {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.lb-profile {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 14px 8px 8px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgba(16, 20, 28, 0.78), rgba(10, 12, 18, 0.72));
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(12px);
-  pointer-events: auto;
-}
-
-.lb-avatar {
-  width: 52px;
-  height: 52px;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 2px solid rgba(239, 35, 45, 0.85);
-  box-shadow: 0 0 14px rgba(239, 35, 45, 0.35);
-}
-
-.lb-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.lb-name {
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: #fff;
-}
-
-.lb-crown {
-  font-size: 13px;
-}
-
-.lb-sub {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #aab6c8;
-  margin-top: 1px;
-}
-
-.lb-xp-row {
-  font-size: 9px;
-  color: #96a4b8;
-  margin-top: 3px;
-}
-
-.lb-xp-bar {
-  width: 136px;
-  height: 5px;
-  margin-top: 2px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.14);
-  overflow: hidden;
-}
-
-.lb-xp-fill {
-  width: 64%;
-  height: 100%;
-  background: linear-gradient(90deg, #ff3b30, #ff7a18);
-}
-
-/* Center Logo */
-.lb-brand {
-  text-align: center;
-  margin-top: -2px;
-}
-
-.lb-logo-text {
-  font-size: 38px;
-  font-weight: 900;
-  font-style: italic;
-  letter-spacing: 0.06em;
-  line-height: 1;
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.75);
-}
-
-.lb-indian {
-  color: #f4f7fc;
-}
-
-.lb-ogs {
-  color: #ff2432;
-  text-shadow: 0 0 22px rgba(255, 36, 50, 0.72);
-}
-
-.lb-tagline {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.34em;
-  color: #cbd5e1;
-  margin-top: 5px;
-}
-
-/* Top-Right Economy */
-.lb-right-bar {
-  display: flex;
+/* ── Compact Bottom Car Switcher Arrows (right above PAINT bar!) ──────────── */
+.lb-car-switcher {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  pointer-events: auto;
-}
-
-.lb-currency {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border-radius: 99px;
-  background: rgba(14, 18, 26, 0.76);
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(11, 14, 22, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(10px);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
 }
 
-.coin-dot {
-  width: 19px;
-  height: 19px;
+.lb-mini-arrow {
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #f5b301;
-  color: #111;
-  font-weight: 900;
-  font-size: 11px;
-}
-
-.gem-dot {
-  color: #38bdf8;
-  font-size: 14px;
-}
-
-.lb-mini-icon {
-  appearance: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(14, 18, 26, 0.76);
-  color: #fff;
   cursor: pointer;
-  backdrop-filter: blur(10px);
+  padding: 0;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
 }
 
-/* Carousel Arrows */
-.lb-arrow {
-  position: fixed;
-  top: 41%;
-  transform: translateY(-50%);
-  width: 52px;
-  height: 82px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(12, 16, 22, 0.56);
-  color: #fff;
-  font-size: 46px;
-  line-height: 1;
-  border-radius: 12px;
-  cursor: pointer;
-  pointer-events: auto;
-  backdrop-filter: blur(8px);
-  transition: background 0.16s ease, transform 0.16s ease, border-color 0.16s ease;
+.lb-mini-arrow svg {
+  width: 14px;
+  height: 14px;
+  display: block;
 }
 
-.lb-arrow:hover {
-  background: rgba(239, 35, 45, 0.45);
-  border-color: rgba(255, 90, 96, 0.85);
-  transform: translateY(-50%) scale(1.06);
+.lb-mini-arrow:hover {
+  transform: scale(1.12);
+  border-color: #ff2230;
+  background: rgba(255, 30, 43, 0.28);
+  box-shadow: 0 0 12px rgba(255, 30, 43, 0.5);
 }
 
-.lb-arrow-left {
-  left: 28px;
-}
-
-.lb-arrow-right {
-  right: 28px;
+.lb-mini-arrow:active {
+  transform: scale(0.96);
 }
 
 #lobby-car-loader {
   position: fixed;
-  top: 46%;
+  top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  padding: 10px 22px;
+  padding: 8px 16px;
   border-radius: 99px;
-  background: rgba(10, 14, 20, 0.88);
-  border: 1px solid rgba(239, 35, 45, 0.6);
-  font-size: 13px;
+  background: rgba(10, 12, 18, 0.88);
+  border: 1px solid rgba(255, 30, 43, 0.45);
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  color: #f8fafc;
 }
 
-/* Bottom Row */
+/* ── Bottom HUD Row ───────────────────────────────────────────────────────── */
 .lb-bottom {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
+  gap: 18px;
+  width: 100%;
 }
 
-.lb-avatar-svg {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle at 50% 35%, #1c222e, #0a0d13);
-}
-
-/* Bottom-Left Compact CHALLENGES Tag + Glassy Popover */
+/* Bottom-Left Symmetrical CHALLENGES Button & Popover */
 .lb-ch-wrap {
   position: relative;
   pointer-events: auto;
+  flex-shrink: 0;
 }
 
-.lb-ch-tag-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 185px;
-  max-width: 235px;
-  padding: 10px 14px;
-  border-radius: 13px;
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  background: linear-gradient(145deg, rgba(18, 22, 30, 0.84), rgba(10, 12, 18, 0.88));
-  color: #fff;
-  text-align: left;
-  cursor: pointer;
-  backdrop-filter: blur(14px);
-  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
-}
-
-.lb-ch-tag-btn:hover {
-  border-color: rgba(239, 35, 45, 0.85);
-  background: linear-gradient(145deg, rgba(34, 22, 28, 0.90), rgba(14, 14, 20, 0.92));
-  transform: translateY(-1px);
-}
-
-.tag-icon {
-  font-size: 20px;
-}
-
-.tag-text {
+.lb-challenges-btn {
   display: flex;
   flex-direction: column;
-  line-height: 1.2;
+  align-items: center;
+  justify-content: center;
+  min-width: 196px;
+  padding: 15px 28px;
+  border: 2px solid rgba(255, 58, 70, 0.72);
+  background: linear-gradient(135deg, rgba(24, 10, 14, 0.92) 0%, rgba(12, 14, 22, 0.92) 100%);
+  color: #f8fafc;
+  cursor: pointer;
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 100%, 20px 100%);
+  box-shadow: 0 0 24px rgba(255, 30, 43, 0.25), 0 10px 26px rgba(0, 0, 0, 0.6);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
-.tag-text b {
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
+.lb-challenges-btn:hover,
+.lb-challenges-btn[aria-expanded="true"] {
+  transform: scale(1.04);
+  border-color: #ff2b3a;
+  background: linear-gradient(135deg, rgba(160, 16, 26, 0.9) 0%, rgba(56, 8, 14, 0.92) 100%);
+  box-shadow: 0 0 30px rgba(255, 30, 43, 0.55);
 }
 
-.tag-text small {
-  font-size: 9px;
+.ch-main {
+  font-size: 20px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+}
+
+.ch-sub {
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: #ff5b64;
-  margin-top: 2px;
+  color: #ff8c94;
+  margin-top: 4px;
+  text-transform: uppercase;
 }
 
 .lb-ch-popover {
   position: absolute;
   left: 0;
-  bottom: calc(100% + 10px);
-  width: 270px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: linear-gradient(155deg, rgba(18, 22, 30, 0.92), rgba(9, 12, 18, 0.94));
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+  bottom: calc(100% + 14px);
+  width: 300px;
+  background: rgba(12, 15, 22, 0.95);
+  border: 1.5px solid rgba(255, 42, 56, 0.55);
+  border-radius: 10px;
+  overflow: hidden;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.78), 0 0 26px rgba(255, 30, 43, 0.18);
   opacity: 0;
-  transform: translateY(8px) scale(0.97);
-  transform-origin: bottom left;
-  pointer-events: none;
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
 }
 
 .lb-ch-popover.open {
   opacity: 1;
-  transform: translateY(0) scale(1);
-  pointer-events: auto;
+  visibility: visible;
+  transform: translateY(0);
 }
 
-.lb-ch-label {
-  font-size: 10px;
+.lb-ch-banner {
+  position: relative;
+  height: 112px;
+  overflow: hidden;
+}
+
+.lb-ch-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lb-ch-pill {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 9px;
+  font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: 0.16em;
-  color: #ff4f59;
-  margin-bottom: 8px;
+  letter-spacing: 0.12em;
+  background: #e11d28;
+  color: #fff;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
 }
 
 .lb-ch-list {
+  padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -367,165 +234,311 @@ body {
 .lb-ch-item {
   width: 100%;
   text-align: left;
-  padding: 8px 10px;
-  border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  padding: 10px 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.04);
-  color: #d6dde8;
+  color: #f8fafc;
   cursor: pointer;
-  transition: all 0.16s ease;
-}
-
-.lb-ch-item:hover {
-  background: rgba(255, 255, 255, 0.10);
 }
 
 .lb-ch-item.active {
-  background: linear-gradient(90deg, rgba(239, 35, 45, 0.34), rgba(239, 35, 45, 0.08));
-  border-color: rgba(255, 78, 86, 0.85);
-  color: #fff;
+  border-color: rgba(255, 42, 56, 0.72);
+  background: rgba(255, 30, 43, 0.14);
 }
 
 .lb-ch-title {
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
 .lb-ch-sub {
-  font-size: 10px;
-  color: #9ba8bc;
+  font-size: 11px;
+  color: #cbd5e1;
   margin-top: 2px;
 }
 
 .lb-ch-meta {
   display: flex;
   justify-content: space-between;
-  margin-top: 9px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.10);
-  font-size: 10px;
+  padding: 8px 12px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 10.5px;
   font-weight: 700;
-  color: #cbd5e1;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
 }
 
-/* Bottom-Center Car Specs & Paint Picker */
-.lb-car-info {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
+/* ── Right-Side Skewed Glass Car Spec Card (toggled smoothly by Specs SVG button!) */
+.lb-spec-panel {
+  position: fixed;
+  right: 32px;
+  top: 50%;
+  width: 236px;
+  z-index: 7;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-50%) translateX(24px);
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s ease;
+}
+
+.lb-spec-panel.open {
+  opacity: 1;
+  visibility: visible;
   pointer-events: auto;
+  transform: translateY(-50%) translateX(0);
+}
+
+.lb-spec-card {
+  position: relative;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.36);
+  background: linear-gradient(
+    158deg,
+    rgba(22, 24, 32, 0.78) 0%,
+    rgba(11, 13, 20, 0.72) 60%,
+    rgba(36, 14, 20, 0.68) 100%
+  );
+  backdrop-filter: blur(14px);
+  transform: skewX(-10deg);
+  box-shadow:
+    0 20px 46px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.lb-spec-inner {
+  transform: skewX(10deg);
+  padding: 15px 18px 14px 20px;
+}
+
+.lb-spec-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 11px;
+}
+
+.lb-spec-badge {
+  width: 42px;
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1.6px solid rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.06em;
+}
+
+.lb-spec-badge.is-svg {
+  width: 46px;
+  height: 32px;
+  border: none;
+  background: none;
+  border-radius: 0;
+}
+
+.lb-spec-badge svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.lb-spec-titles {
+  min-width: 0;
+}
+
+.lb-car-brand {
+  font-size: 10.5px;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.12em;
+  color: #e2e8f0;
+  line-height: 1.1;
 }
 
 .lb-car-name {
-  font-size: 32px;
+  font-size: 18px;
   font-weight: 900;
   font-style: italic;
-  letter-spacing: 0.05em;
-  line-height: 1;
-  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85);
+  letter-spacing: 0.03em;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+  line-height: 1.08;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .lb-car-class {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.24em;
-  color: #ff4752;
-  padding: 2px 16px;
-  border-top: 1px solid rgba(255, 71, 82, 0.45);
-  border-bottom: 1px solid rgba(255, 71, 82, 0.45);
-}
-
-.lb-stats-row {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin-top: 4px;
-  padding: 8px 20px;
-  border-radius: 12px;
-  background: rgba(12, 16, 22, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(10px);
-}
-
-.lb-stat {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-align: left;
-}
-
-.st-ico {
-  font-size: 17px;
-  opacity: 0.88;
-}
-
-.st-lbl {
+  margin-top: 2px;
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #9ba8bc;
-}
-
-.st-val {
-  font-size: 14px;
-  font-weight: 800;
-  color: #fff;
+  letter-spacing: 0.12em;
+  color: #cbd5e1;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.lb-stat-sep {
-  width: 1px;
-  height: 26px;
-  background: rgba(255, 255, 255, 0.14);
+.lb-spec-divider {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.06));
 }
 
-/* Paint Swatches */
-.lb-color-row {
+.lb-spec-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.lb-spec-row {
   display: flex;
   align-items: center;
+  gap: 13px;
+  padding: 9px 4px;
+}
+
+.sp-ico {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  color: #f1f5f9;
+  opacity: 0.92;
+}
+
+.sp-ico-bolt {
+  color: #ff6b2b;
+  filter: drop-shadow(0 0 8px rgba(255, 107, 43, 0.5));
+}
+
+.sp-lbl {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #94a3b8;
+  line-height: 1.1;
+}
+
+.sp-val {
+  font-size: 14.5px;
+  font-weight: 900;
+  font-style: italic;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  margin-top: 1px;
+}
+
+/* Bottom-Center Clean Paint Swatch Bar & Carousel Dots */
+.lb-car-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  pointer-events: auto;
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 2px;
+}
+
+.lb-bottom-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 6px 12px;
-  border-radius: 99px;
-  background: rgba(12, 16, 22, 0.72);
+}
+
+.lb-specs-btn {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #e2e8f0;
+  background: linear-gradient(155deg, rgba(22, 24, 34, 0.86) 0%, rgba(11, 14, 22, 0.88) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  border-radius: 9px;
+  transform: skewX(-10deg);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lb-specs-btn svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+  transform: skewX(10deg);
+}
+
+.lb-specs-btn:hover,
+.lb-specs-btn[aria-expanded="true"] {
+  color: #ffffff;
+  border-color: #ff2b3a;
+  background: linear-gradient(155deg, rgba(196, 20, 34, 0.90) 0%, rgba(92, 10, 18, 0.92) 100%);
+  box-shadow: 0 0 18px rgba(255, 30, 44, 0.55), 0 6px 18px rgba(0, 0, 0, 0.6);
+  transform: skewX(-10deg) scale(1.06);
+}
+
+.lb-specs-btn:active {
+  transform: skewX(-10deg) scale(0.96);
+}
+
+.lb-color-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px;
+  background: rgba(11, 14, 22, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(8px);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
 }
 
 .lb-color-lbl {
-  font-size: 9px;
+  font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: 0.14em;
-  color: #9aa7ba;
-  margin-right: 2px;
+  letter-spacing: 0.16em;
+  color: #cbd5e1;
+  padding-right: 4px;
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .lb-swatches {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
 }
 
 .paint-swatch {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.25);
+  border: 2px solid rgba(255, 255, 255, 0.35);
   cursor: pointer;
-  transition: transform 0.14s ease, border-color 0.14s ease;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
 }
 
 .paint-swatch:hover {
-  transform: scale(1.14);
+  transform: scale(1.16);
 }
 
 .paint-swatch.active {
   border-color: #ffffff;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
-  transform: scale(1.15);
+  transform: scale(1.18);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.7);
 }
 
 .lb-custom-color {
@@ -533,14 +546,13 @@ body {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 2px dashed rgba(255, 255, 255, 0.45);
-  display: inline-flex;
+  border: 1.5px dashed rgba(255, 255, 255, 0.45);
+  display: flex;
   align-items: center;
   justify-content: center;
   font-size: 13px;
-  font-weight: 700;
+  color: #cbd5e1;
   cursor: pointer;
-  overflow: hidden;
 }
 
 .lb-custom-color input {
@@ -550,79 +562,75 @@ body {
   cursor: pointer;
 }
 
-.lb-rev-btn {
-  margin-left: 6px;
-  padding: 5px 12px;
-  white-space: nowrap;
-  border-radius: 99px;
-  border: 1px solid rgba(255, 90, 96, 0.6);
-  background: rgba(239, 35, 45, 0.22);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-}
-
-.lb-rev-btn:hover {
-  background: rgba(239, 35, 45, 0.55);
-}
-
 .lb-dots-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
-  margin-top: 6px;
+  gap: 6px;
 }
 
 .lb-dot {
-  width: 7px;
-  height: 7px;
-  padding: 0;
+  width: 8px;
+  height: 5px;
   border: none;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.25);
   cursor: pointer;
-  transition: width 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.16s ease;
-}
-
-.lb-dot:hover {
-  background: rgba(255, 255, 255, 0.68);
-  transform: scale(1.15);
+  transition: width 0.18s ease, background 0.18s ease;
 }
 
 .lb-dot.active {
   width: 22px;
-  background: #ff3b46;
-  box-shadow: 0 0 10px rgba(255, 59, 70, 0.72);
+  background: #ff2230;
+  box-shadow: 0 0 10px rgba(255, 34, 48, 0.7);
 }
 
-/* Bottom-Right Giant Angled PLAY Button */
+/* Bottom-Right Blazing Crimson PLAY Button (rounded glowing parallelogram + » tab!) */
 .lb-play-btn {
+  position: relative;
   pointer-events: auto;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 176px;
-  padding: 14px 24px;
-  border: 2px solid #ff5a62;
-  background: linear-gradient(135deg, #e11d28 0%, #8f0e16 100%);
+  min-width: 218px;
+  padding: 15px 32px 13px;
+  border-radius: 12px;
+  border: 2px solid #ff4a56;
+  background: linear-gradient(155deg, rgba(242, 24, 38, 0.96) 0%, rgba(168, 12, 24, 0.96) 65%, rgba(118, 6, 16, 0.98) 100%);
   color: #fff;
   cursor: pointer;
-  clip-path: polygon(18px 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
-  box-shadow: 0 0 32px rgba(239, 35, 45, 0.55);
-  transition: transform 0.16s ease, filter 0.16s ease;
+  transform: skewX(-12deg);
+  box-shadow:
+    0 0 28px rgba(255, 24, 38, 0.62),
+    0 12px 28px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 190, 195, 0.45);
+  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
 }
 
 .lb-play-btn:hover {
-  transform: scale(1.04);
-  filter: brightness(1.12);
+  transform: skewX(-12deg) scale(1.04);
+  filter: brightness(1.1);
+  box-shadow: 0 0 40px rgba(255, 28, 42, 0.85), 0 14px 30px rgba(0, 0, 0, 0.72);
+}
+
+.play-tab {
+  position: absolute;
+  top: -8px;
+  right: 28px;
+  padding: 1px 11px;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #fff;
+  background: #ff2636;
+  border-radius: 4px;
+  box-shadow: 0 2px 10px rgba(255, 32, 46, 0.7);
 }
 
 .play-main {
-  font-size: 32px;
+  transform: skewX(12deg);
+  font-size: 27px;
   font-weight: 900;
   font-style: italic;
   letter-spacing: 0.08em;
@@ -630,10 +638,11 @@ body {
 }
 
 .play-sub {
-  font-size: 10px;
+  transform: skewX(12deg);
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: 0.13em;
+  color: rgba(255, 255, 255, 0.9);
   margin-top: 4px;
   text-transform: uppercase;
 }
@@ -726,4 +735,20 @@ body {
   letter-spacing: 0.1em;
   color: #94a3b8;
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1120px) {
+  .lb-spec-panel { right: 20px; top: 50%; transform: translateY(-50%) translateX(20px); width: 202px; }
+  .lb-spec-panel.open { transform: translateY(-50%) translateX(0); }
+  .lb-spec-inner { padding: 11px 13px 10px 15px; }
+  .lb-spec-badge { width: 34px; height: 24px; }
+  .lb-spec-badge.is-svg { width: 38px; height: 26px; }
+  .lb-car-brand { font-size: 9.5px; }
+  .lb-car-name { font-size: 15px; }
+  .lb-car-class { font-size: 8px; }
+  .lb-spec-row { padding: 6px 2px; gap: 9px; }
+  .sp-ico { width: 18px; height: 18px; }
+  .sp-lbl { font-size: 8px; }
+  .sp-val { font-size: 12.5px; }
+  .lb-challenges-btn, .lb-play-btn { min-width: 168px; padding: 12px 22px; }
 }

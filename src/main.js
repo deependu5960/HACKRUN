@@ -12,6 +12,10 @@ const carLoaderPill = document.getElementById('lobby-car-loader');
 
 const carPrevBtn = document.getElementById('car-prev-btn');
 const carNextBtn = document.getElementById('car-next-btn');
+const lbSpecPanel = document.getElementById('lb-spec-panel');
+const specsToggleBtn = document.getElementById('specs-toggle-btn');
+const lbCarBadge = document.getElementById('lb-car-badge');
+const lbCarBrand = document.getElementById('lb-car-brand');
 const lbCarName = document.getElementById('lb-car-name');
 const lbCarClass = document.getElementById('lb-car-class');
 const lbStatSpeed = document.getElementById('lb-stat-speed');
@@ -54,6 +58,38 @@ function saveColors() {
 }
 
 const lobbyScene = new LobbyScene(lobbyCanvas);
+
+// ── Vehicle Specs Drawer Toggle (closed by default for ultra-clean showroom!) ──
+function setSpecsOpen(open) {
+  if (!lbSpecPanel || !specsToggleBtn) return;
+  lbSpecPanel.classList.toggle('open', open);
+  lbSpecPanel.setAttribute('aria-hidden', String(!open));
+  specsToggleBtn.setAttribute('aria-expanded', String(open));
+}
+
+if (specsToggleBtn) {
+  specsToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setSpecsOpen(!lbSpecPanel.classList.contains('open'));
+  });
+}
+
+window.addEventListener('pointerdown', (e) => {
+  if (
+    lbSpecPanel &&
+    lbSpecPanel.classList.contains('open') &&
+    !lbSpecPanel.contains(e.target) &&
+    !specsToggleBtn.contains(e.target)
+  ) {
+    setSpecsOpen(false);
+  }
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' && lbSpecPanel && lbSpecPanel.classList.contains('open')) {
+    setSpecsOpen(false);
+  }
+});
 
 // ── Challenge Tag Popover (ONLY BILLBOARD TAKEOVER!) ───────────────────────────
 function setChallengeMenuOpen(open) {
@@ -146,7 +182,25 @@ async function selectCar(idx) {
   const carSpec = CARS[selectedCarIdx];
   const hex = selectedColors.get(carSpec.id) || carSpec.defaultColor;
 
-  lbCarName.textContent = carSpec.name;
+  const brandStr = (carSpec.brand || carSpec.name.split(/\s+/)[0] || '').toUpperCase();
+  const modelStr = carSpec.name.toUpperCase().startsWith(brandStr + ' ')
+    ? carSpec.name.slice(brandStr.length).trim()
+    : carSpec.name;
+  if (lbCarBrand) lbCarBrand.textContent = brandStr;
+  if (lbCarBadge) {
+    if (carSpec.id === 'supra_mk5' || brandStr === 'TOYOTA') {
+      lbCarBadge.classList.add('is-svg');
+      lbCarBadge.innerHTML = `<svg viewBox="0 0 64 42" fill="none" stroke="currentColor" stroke-width="3.4">
+        <ellipse cx="32" cy="21" rx="28" ry="18"/>
+        <ellipse cx="32" cy="21" rx="10" ry="17"/>
+        <ellipse cx="32" cy="14" rx="21" ry="7.5"/>
+      </svg>`;
+    } else {
+      lbCarBadge.classList.remove('is-svg');
+      lbCarBadge.textContent = brandStr.slice(0, 1);
+    }
+  }
+  lbCarName.textContent = modelStr;
   lbCarClass.textContent = carSpec.carClass;
   lbStatSpeed.textContent = `${carSpec.topSpeedKmh} km/h`;
   lbStatAccel.textContent = carSpec.zeroToHundred;
@@ -188,17 +242,12 @@ playBtn.addEventListener('click', () => {
   window.location.href = `./BillBoardTakeover/?${qs.toString()}`;
 });
 
-// ── Capped 30 FPS Lobby Render Loop (keeps weak laptops ice-cold!) ─────────────
-let lastFrameTime = performance.now();
+// ── Native-Rate Silky Smooth Lobby Loop (single car over flat JPG plate!) ──────
 let lastTickTime = performance.now();
 
 function animate(now) {
   requestAnimationFrame(animate);
-  const minMs = 1000 / 30;
-  const elapsed = now - lastFrameTime;
-  if (elapsed < minMs - 1) return;
-  lastFrameTime = now - (elapsed % minMs);
-  const dt = Math.min((now - lastTickTime) / 1000, 0.05);
+  const dt = Math.min(Math.max((now - lastTickTime) / 1000, 0.001), 0.05);
   lastTickTime = now;
   lobbyScene.update(dt);
 }

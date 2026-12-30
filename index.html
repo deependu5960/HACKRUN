@@ -3,14 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HACKRUN — Garage &amp; Challenges</title>
+    <title>HACKRUN — Race • Hack • Win</title>
     <link rel="icon" type="image/png" sizes="64x64" href="./favicon-64.png" />
     <link rel="icon" type="image/png" sizes="256x256" href="./favicon.png" />
     <link rel="apple-touch-icon" href="./favicon.png" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <!-- Dedicated 3D Showroom Lobby Canvas -->
+    <!-- Exact 100% Original Full-Quality Cinematic Showroom Plate (ZERO erase/blur/fade!) -->
+    <img id="lobby-bg-img" src="./textures/lobby_bg_clean.jpg" alt="" />
+
+    <!-- Transparent 3D Car Turntable Canvas (ONLY the car spins 360° with real clearcoat!) -->
     <canvas id="lobby-canvas"></canvas>
 
     <!-- Initial Garage Fleet Loading Screen (preloads ALL 6 cars for 0ms instant switching!) -->
@@ -19,7 +22,7 @@
       <div class="ll-scrim"></div>
       <div class="ll-content">
         <div class="ll-title">LOADING GARAGE FLEET</div>
-        <div class="ll-sub" id="ll-status">Preparing showroom...</div>
+        <div class="ll-sub" id="ll-status">Preparing garage...</div>
         <div class="ll-bar">
           <div class="ll-fill" id="ll-fill"></div>
         </div>
@@ -27,87 +30,138 @@
       </div>
     </div>
 
-    <!-- Main 3D Lobby Overlay -->
+    <!-- Clean Mockup-Matched Lobby Overlay (NO top bar — ceiling halo ring fully unobstructed!) -->
     <div id="lobby-ui">
-      <!-- Top Bar -->
-      <header class="lb-topbar">
-        <div class="lb-right-bar"></div>
-      </header>
-
-      <!-- Left / Right Car Carousel Arrows -->
-      <button id="car-prev-btn" class="lb-arrow lb-arrow-left" aria-label="Previous Car">‹</button>
-      <button id="car-next-btn" class="lb-arrow lb-arrow-right" aria-label="Next Car">›</button>
-
-      <!-- Car Mini Loader Pill -->
+      <!-- Fallback Car Loader Pill -->
       <div id="lobby-car-loader" class="hidden">Loading car...</div>
 
-      <!-- Bottom Bar -->
+      <!-- Right-Side Skewed Glass Car Spec Card (hidden by default; toggled via Specs SVG button!) -->
+      <aside class="lb-spec-panel" id="lb-spec-panel" aria-label="Vehicle Specs" aria-hidden="true">
+        <div class="lb-spec-card">
+          <div class="lb-spec-inner">
+            <div class="lb-spec-head">
+              <div class="lb-spec-badge" id="lb-car-badge">GR</div>
+              <div class="lb-spec-titles">
+                <div class="lb-car-brand" id="lb-car-brand">TOYOTA</div>
+                <div class="lb-car-name" id="lb-car-name">SUPRA MK5</div>
+                <div class="lb-car-class" id="lb-car-class">GR &bull; 3.0L TURBO I6</div>
+              </div>
+            </div>
+
+            <div class="lb-spec-divider"></div>
+
+            <div class="lb-spec-rows">
+              <div class="lb-spec-row">
+                <svg class="sp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 14l4-4" />
+                  <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+                </svg>
+                <div class="sp-body">
+                  <div class="sp-lbl">TOP SPEED</div>
+                  <div class="sp-val" id="lb-stat-speed">290 km/h</div>
+                </div>
+              </div>
+
+              <div class="lb-spec-divider"></div>
+
+              <div class="lb-spec-row">
+                <svg class="sp-ico sp-ico-bolt" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />
+                </svg>
+                <div class="sp-body">
+                  <div class="sp-lbl">0–100 KM/H</div>
+                  <div class="sp-val" id="lb-stat-accel">3.9 sec</div>
+                </div>
+              </div>
+
+              <div class="lb-spec-divider"></div>
+
+              <div class="lb-spec-row">
+                <svg class="sp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 15v-3a4 4 0 0 1 4-4h3l2-2h3l2 2h1a2 2 0 0 1 2 2v5h-2a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2H4z" />
+                  <path d="M2 10v5" />
+                  <path d="M10 6h4" />
+                </svg>
+                <div class="sp-body">
+                  <div class="sp-lbl">HORSEPOWER</div>
+                  <div class="sp-val" id="lb-stat-hp">490 HP</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Bottom HUD Bar -->
       <footer class="lb-bottom">
-        <!-- Bottom-Left Compact CHALLENGES Tag -->
+        <!-- Bottom-Left: CHALLENGES Symmetrical Box (mirrors PLAY button!) -->
         <div class="lb-ch-wrap" id="lb-ch-wrap">
           <div class="lb-ch-popover" id="lb-ch-popover">
-            <div class="lb-ch-label">AVAILABLE CHALLENGE</div>
+            <div class="lb-ch-banner">
+              <img src="./textures/city_is_hacked.jpg" alt="Billboard Takeover" />
+              <span class="lb-ch-pill">FEATURED CHALLENGE</span>
+            </div>
             <div class="lb-ch-list" id="challenge-list"></div>
             <div class="lb-ch-meta">
               <span id="ch-target-label">PAR: 01:15.00</span>
               <span id="ch-best-label">BEST: --:--.--</span>
             </div>
           </div>
-          <button id="challenges-tag-btn" class="lb-ch-tag-btn" aria-expanded="false">
-            <span class="tag-icon">🏁</span>
-            <span class="tag-text">
-              <b id="ch-active-name">BILLBOARD TAKEOVER</b>
-              <small>CHALLENGES • TAP TO SELECT</small>
-            </span>
+          <button id="challenges-tag-btn" class="lb-challenges-btn" aria-expanded="false">
+            <span class="ch-main">CHALLENGES</span>
+            <span class="ch-sub" id="ch-active-name">BILLBOARD TAKEOVER</span>
           </button>
         </div>
 
-        <!-- Bottom-Center Car Info, Specs & Live Paint Picker -->
+        <!-- Bottom-Center: Compact Car Switcher Arrows + Dots directly ABOVE Paint Swatch Bar -->
         <div class="lb-car-info">
-          <div class="lb-car-name" id="lb-car-name">TOYOTA SUPRA MK5</div>
-          <div class="lb-car-class" id="lb-car-class">GR • 3.0L TURBO I6</div>
-
-          <div class="lb-stats-row">
-            <div class="lb-stat">
-              <span class="st-ico">⏱</span>
-              <div>
-                <div class="st-lbl">TOP SPEED</div>
-                <div class="st-val" id="lb-stat-speed">290 km/h</div>
-              </div>
-            </div>
-            <div class="lb-stat-sep"></div>
-            <div class="lb-stat">
-              <span class="st-ico">⚡</span>
-              <div>
-                <div class="st-lbl">0–100 KM/H</div>
-                <div class="st-val" id="lb-stat-accel">3.9 sec</div>
-              </div>
-            </div>
-            <div class="lb-stat-sep"></div>
-            <div class="lb-stat">
-              <span class="st-ico">⚙</span>
-              <div>
-                <div class="st-lbl">HORSEPOWER</div>
-                <div class="st-val" id="lb-stat-hp">490 HP</div>
-              </div>
-            </div>
+          <div class="lb-car-switcher" aria-label="Switch Vehicle">
+            <button id="car-prev-btn" class="lb-mini-arrow" aria-label="Previous Car" title="Previous Car">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+            <div class="lb-dots-row" id="lb-car-dots" aria-label="Select Car"></div>
+            <button id="car-next-btn" class="lb-mini-arrow" aria-label="Next Car" title="Next Car">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
           </div>
 
-          <div class="lb-color-row">
-            <span class="lb-color-lbl">PAINT</span>
-            <div id="paint-swatches" class="lb-swatches"></div>
-            <label class="lb-custom-color" title="Custom Paint Colour">
-              <input id="custom-paint-input" type="color" value="#cc141d" />
-              <span>+</span>
-            </label>
-          </div>
+          <div class="lb-bottom-controls">
+            <button
+              id="specs-toggle-btn"
+              class="lb-specs-btn"
+              type="button"
+              aria-expanded="false"
+              aria-controls="lb-spec-panel"
+              title="Vehicle Specs"
+              aria-label="Toggle Vehicle Specs"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 13l3.6-3.6" />
+                <path d="M4.6 18.4a9.5 9.5 0 1 1 14.8 0" />
+                <circle cx="12" cy="13" r="1.4" fill="currentColor" stroke="none" />
+                <path d="M8.5 18.5h7" />
+              </svg>
+            </button>
 
-          <div class="lb-dots-row" id="lb-car-dots" aria-label="Select Car"></div>
+            <div class="lb-color-bar">
+              <span class="lb-color-lbl">PAINT</span>
+              <div id="paint-swatches" class="lb-swatches"></div>
+              <label class="lb-custom-color" title="Custom Paint Colour">
+                <input id="custom-paint-input" type="color" value="#cc141d" />
+                <span>+</span>
+              </label>
+            </div>
+          </div>
         </div>
 
-        <!-- Bottom-Right PLAY Button (launches real ./BillBoardTakeover/ folder!) -->
+        <!-- Bottom-Right: Blazing Crimson PLAY Button with top-right chevron tab -->
         <button id="play-btn" class="lb-play-btn">
-          <span class="play-main">PLAY <b>»</b></span>
+          <span class="play-tab" aria-hidden="true">»</span>
+          <span class="play-main">▶ PLAY</span>
           <span class="play-sub" id="play-sub-label">Start Billboard Takeover</span>
         </button>
       </footer>
